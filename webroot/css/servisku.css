@@ -1122,3 +1122,19 @@ h1, h2, h3, h4, h5, h6,
         padding: 14px 16px;
     }
 }
+
+/* ==========================================================================
+   List Tables & Filter Buttons
+   ========================================================================== */
+
+/* White rows like the rest of the card (Bootstrap would use the page's grey). */
+.table {
+    --bs-table-bg: transparent;
+}
+
+/* Keep plates, invoice numbers and buttons on one line. */
+.table code,
+.plate-badge,
+.btn {
+    white-space: nowrap;
+}
