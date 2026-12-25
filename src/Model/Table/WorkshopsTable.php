@@ -8,6 +8,9 @@ use Cake\Validation\Validator;
 
 class WorkshopsTable extends Table
 {
+    /**
+     * @inheritDoc
+     */
     public function initialize(array $config): void
     {
         parent::initialize($config);
@@ -29,6 +32,9 @@ class WorkshopsTable extends Table
         $this->hasMany('ServiceRecords', ['foreignKey' => 'workshop_id']);
     }
 
+    /**
+     * @inheritDoc
+     */
     public function validationDefault(Validator $validator): Validator
     {
         $validator

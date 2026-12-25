@@ -8,6 +8,9 @@ use Cake\Validation\Validator;
 
 class VehicleModelsTable extends Table
 {
+    /**
+     * @inheritDoc
+     */
     public function initialize(array $config): void
     {
         parent::initialize($config);
@@ -20,10 +23,16 @@ class VehicleModelsTable extends Table
         $this->hasMany('Vehicles', ['foreignKey' => 'vehicle_model_id']);
     }
 
+    /**
+     * @inheritDoc
+     */
     public function validationDefault(Validator $validator): Validator
     {
         $validator->scalar('make')->maxLength('make', 100)->requirePresence('make', 'create')->notEmptyString('make');
-        $validator->scalar('model')->maxLength('model', 100)->requirePresence('model', 'create')->notEmptyString('model');
+        $validator->scalar('model')
+            ->maxLength('model', 100)
+            ->requirePresence('model', 'create')
+            ->notEmptyString('model');
         $validator->scalar('variant')->maxLength('variant', 100)->allowEmptyString('variant');
         $validator->inList('vehicle_type', ['car', 'motorcycle'])->notEmptyString('vehicle_type');
         $validator->nonNegativeInteger('engine_cc')->allowEmptyString('engine_cc');

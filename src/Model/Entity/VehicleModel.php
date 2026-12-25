@@ -18,6 +18,11 @@ class VehicleModel extends Entity
         'vehicles' => true,
     ];
 
+    /**
+     * Return the make, model and optional variant for display.
+     *
+     * @return string
+     */
     protected function _getFullName(): string
     {
         return trim("{$this->make} {$this->model} " . ($this->variant ?? ''));
