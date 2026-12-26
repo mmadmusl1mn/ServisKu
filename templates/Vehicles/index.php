@@ -31,6 +31,12 @@ $listUrl = $this->Url->build(['action' => 'index']);
             <button type="submit" class="btn btn-primary">Search</button>
             <a href="<?= h($listUrl) ?>" class="btn sk-btn-tonal">Reset</a>
         </div>
+        <div class="col-12">
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="expiring" value="1" <?= $expiring ? 'checked' : '' ?>>
+                <span class="form-check-label">Expiring soon (includes overdue road tax or insurance)</span>
+            </label>
+        </div>
     </form>
 </div>
 <div class="card">
@@ -40,7 +46,13 @@ $listUrl = $this->Url->build(['action' => 'index']);
             <tbody>
             <?php foreach ($vehicles as $vehicle): ?>
                 <tr>
-                    <th scope="row"><?= h($vehicle->plate) ?></th>
+                    <th scope="row">
+                        <?= h($vehicle->plate) ?>
+                        <?php if ($vehicle->road_tax_expiry?->lessThan($expiryLimit)
+                            || $vehicle->insurance_expiry?->lessThan($expiryLimit)): ?>
+                            <span class="badge text-bg-warning">Expiring soon</span>
+                        <?php endif; ?>
+                    </th>
                     <td><?= h($vehicle->vehicle_model->full_name ?? '—') ?></td>
                     <td><?= h($vehicle->owner->name ?? '—') ?></td>
                     <td><?= h($vehicle->year ?? '—') ?></td>
