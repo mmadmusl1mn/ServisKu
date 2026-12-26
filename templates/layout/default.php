@@ -134,6 +134,11 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
                                     <i class="bi bi-grid-1x2 me-2"></i>Dashboard
                                 </a>
                             </li>
+                              <li>
+                                <a class="dropdown-item" href="<?= $this->Url->build(['controller' => 'Users', 'action' => 'profile']) ?>">
+                                    <i class="bi bi-person me-2"></i>My Profile
+                                </a>
+                            </li>
                             <li>
                                 <a class="dropdown-item" href="<?= $this->Url->build(['controller' => 'Reports', 'action' => 'index']) ?>">
                                     <i class="bi bi-bar-chart-line me-2"></i>Reports &amp; PDF
