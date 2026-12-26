@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Model\Entity\Reminder;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
+use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
 
 /**
@@ -16,7 +17,7 @@ use Cake\ORM\Query\SelectQuery;
 class RemindersController extends AppController
 {
     /**
-     * List reminders. The overdue filter shows only late ones.
+     * List reminders, with search by title or plate and a filter for late or soon.
      *
      * @return void
      */
@@ -24,11 +25,23 @@ class RemindersController extends AppController
     {
         $user = $this->requireUser();
         $query = $this->Reminders->find()
-            ->contain(['Vehicles']);
+            ->contain(['Vehicles'])
+            ->orderBy(['Reminders.status' => 'ASC', 'Reminders.due_date' => 'ASC', 'Reminders.id' => 'ASC']);
 
-        if ($this->request->getQuery('filter') === 'overdue') {
-            $query = $this->Reminders->find('overdue');
-            $query->contain(['Vehicles']);
+        $search = $this->queryText('q');
+        $filter = $this->queryText('filter');
+
+        if ($filter === 'overdue') {
+            $query->find('overdue');
+        } elseif ($filter === 'soon') {
+            $query->find('dueSoon');
+        }
+
+        if ($search !== '') {
+            $query->where(['OR' => [
+                'Reminders.title LIKE' => "%{$search}%",
+                'Vehicles.plate LIKE' => "%{$search}%",
+            ]]);
         }
 
         if ($user->isOwner()) {
@@ -36,7 +49,7 @@ class RemindersController extends AppController
         }
 
         $reminders = $this->paginate($query, ['limit' => 12]);
-        $this->set(compact('reminders'));
+        $this->set(compact('reminders', 'search', 'filter'));
     }
 
     /**
@@ -93,6 +106,26 @@ class RemindersController extends AppController
         $this->set(compact('reminder', 'vehicles'));
 
         return null;
+    }
+
+    /**
+     * Mark a reminder as done and save the time it was completed.
+     *
+     * @param string|null $id Reminder id from the URL.
+     * @return \Cake\Http\Response
+     */
+    public function markDone(?string $id = null): Response
+    {
+        $this->request->allowMethod(['post']);
+        $reminder = $this->Reminders->get($id);
+        $this->checkOwner($reminder);
+
+        $reminder->status = 'done';
+        $reminder->completed_at = DateTime::now();
+        $this->Reminders->saveOrFail($reminder);
+        $this->Flash->success(__('The reminder is marked as done.'));
+
+        return $this->redirect(['action' => 'index']);
     }
 
     /**
