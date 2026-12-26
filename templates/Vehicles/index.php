@@ -1,0 +1,56 @@
+<?php
+$this->assign('title', 'Vehicles');
+$this->assign('page_title', 'Vehicles');
+$listUrl = $this->Url->build(['action' => 'index']);
+?>
+<div class="sk-page-header">
+    <div>
+        <h2 class="sk-page-title">Vehicles</h2>
+        <p class="sk-page-subtitle">Find a vehicle by plate number, type or fuel.</p>
+    </div>
+</div>
+<div class="card mb-4">
+    <form method="get" action="<?= h($listUrl) ?>" class="card-body row g-3 align-items-end">
+        <div class="col-md-4">
+            <label for="plate" class="form-label">Plate number</label>
+            <input id="plate" class="form-control" type="search" name="q" value="<?= h($search) ?>">
+        </div>
+        <?php foreach (['vehicle_type' => ['Type', $types, $vehicleType], 'fuel_type' => ['Fuel', $fuels, $fuelType]] as $key => [$label, $options, $selected]): ?>
+            <div class="col-md-2">
+                <label for="<?= h($key) ?>" class="form-label"><?= h($label) ?></label>
+                <select id="<?= h($key) ?>" name="<?= h($key) ?>" class="form-select">
+                    <option value="">All</option>
+                    <?php foreach ($options as $value => $text): ?>
+                        <option value="<?= h($value) ?>" <?= $value === $selected ? 'selected' : '' ?>><?= h($text) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endforeach; ?>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="<?= h($listUrl) ?>" class="btn sk-btn-tonal">Reset</a>
+        </div>
+    </form>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Plate</th><th>Vehicle model</th><th>Owner</th><th>Year</th><th>Mileage (km)</th></tr></thead>
+            <tbody>
+            <?php foreach ($vehicles as $vehicle): ?>
+                <tr>
+                    <th scope="row"><?= h($vehicle->plate) ?></th>
+                    <td><?= h($vehicle->vehicle_model->full_name ?? '—') ?></td>
+                    <td><?= h($vehicle->owner->name ?? '—') ?></td>
+                    <td><?= h($vehicle->year ?? '—') ?></td>
+                    <td><?= $vehicle->current_mileage === null ? '—' : number_format((int)$vehicle->current_mileage) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (count($vehicles) === 0): ?>
+                <tr><td colspan="5" class="text-center py-4">No vehicles found.</td></tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <?= $this->element('pagination') ?>
+</div>
