@@ -35,7 +35,10 @@ class VehicleModelsTable extends Table
             ->notEmptyString('model');
         $validator->scalar('variant')->maxLength('variant', 100)->allowEmptyString('variant');
         $validator->inList('vehicle_type', ['car', 'motorcycle'])->notEmptyString('vehicle_type');
-        $validator->nonNegativeInteger('engine_cc')->allowEmptyString('engine_cc');
+        $validator
+            ->nonNegativeInteger('engine_cc')
+            ->lessThanOrEqual('engine_cc', 20000, 'Engine size cannot be more than 20000 cc.')
+            ->allowEmptyString('engine_cc');
         $validator->inList('fuel_type', ['petrol', 'hybrid', 'ev'])->notEmptyString('fuel_type');
         $validator->inList('transmission', ['manual', 'auto', 'cvt'])->notEmptyString('transmission');
 
