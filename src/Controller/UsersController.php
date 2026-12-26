@@ -117,6 +117,35 @@ class UsersController extends AppController
     }
 
     /**
+     * Let the signed-in user see their own details and change their phone number.
+     *
+     * Only the phone number is saved, so nobody can change their own role here.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function profile(): ?Response
+    {
+        $user = $this->requireUser();
+
+        if ($this->request->is('post')) {
+            $phone = trim((string)$this->request->getData('phone'));
+            $user = $this->Users->patchEntity($user, ['phone' => $phone ?: null]);
+
+            if ($this->Users->save($user)) {
+                $this->Flash->success('Your phone number has been updated.');
+
+                return $this->redirect(['action' => 'profile']);
+            }
+
+            $this->Flash->error('Could not save your phone number. Please check the form.');
+        }
+
+        $this->set(compact('user'));
+
+        return null;
+    }
+
+    /**
      * Admin: list accounts, with search, role filter and page numbers.
      *
      * @return void
