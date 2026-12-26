@@ -119,7 +119,7 @@ $rows = $this->request->getData('parts') ?? array_map(
                     <table class="table table-sm mb-0">
                         <thead>
                             <tr>
-                                <th>Part</th>
+                                <th style="min-width:200px;">Part</th>
                                 <th style="width:80px;">Qty</th>
                                 <th style="width:120px;">Price</th>
                                 <th class="text-end" style="width:110px;">Sub</th>
