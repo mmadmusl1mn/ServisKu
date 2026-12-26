@@ -161,6 +161,13 @@ class WorkshopsController extends AppController
     {
         $this->request->allowMethod(['post', 'delete']);
         $workshop = $this->Workshops->get($id);
+        $links = ['workshop_id' => $id];
+        if ($this->Workshops->Users->exists($links) || $this->Workshops->ServiceRecords->exists($links)) {
+            $this->Flash->error('Cannot delete this workshop because it has linked users or service records.');
+
+            return $this->redirect(['action' => 'index']);
+        }
+
         $name = $workshop->name;
         $this->Workshops->delete($workshop);
         $this->Flash->success("Workshop \"{$name}\" deleted.");
