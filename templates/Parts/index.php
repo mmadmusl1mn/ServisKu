@@ -18,7 +18,9 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
 <div class="card mb-4">
     <div class="card-body">
         <form method="get" action="<?= $this->Url->build(['action' => 'index']) ?>" class="row g-3 align-items-end">
-            <div class="col-md-9"><label class="form-label">Search Parts</label><input type="text" name="q" class="form-control" value="<?= h($search) ?>" placeholder="Part number (e.g. EO-0W20-4L) or part name..."></div>
+            <div class="col-md-5"><label class="form-label">Search Parts</label><input type="text" name="q" class="form-control" value="<?= h($search) ?>" placeholder="Part number (e.g. EO-0W20-4L) or part name..."></div>
+            <div class="col-6 col-md-2"><label for="min_price" class="form-label">Lowest Price (RM)</label><input type="number" id="min_price" name="min_price" class="form-control" min="0" step="0.01" value="<?= h($minPrice) ?>"></div>
+            <div class="col-6 col-md-2"><label for="max_price" class="form-label">Highest Price (RM)</label><input type="number" id="max_price" name="max_price" class="form-control" min="0" step="0.01" value="<?= h($maxPrice) ?>"></div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-dark flex-grow-1"><i class="bi bi-search me-1"></i>Search</button>
                 <a href="<?= $this->Url->build(['action' => 'index']) ?>" class="btn sk-btn-tonal">Reset</a>
