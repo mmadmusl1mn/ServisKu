@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use Cake\I18n\Date;
-use Cake\I18n\DateTime;
 use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
@@ -20,14 +18,22 @@ class RemindersTable extends Table
         $this->setDisplayField('title');
         $this->setPrimaryKey('id');
 
-        $this->addBehavior('Timestamp');
+        $this->addBehavior('Timestamp', [
+            'events' => [
+                'Model.beforeSave' => [
+                    'created_at' => 'new',
+                    'updated_at' => 'always',
+                ],
+            ],
+        ]);
 
         $this->belongsTo('Vehicles', [
             'foreignKey' => 'vehicle_id',
             'joinType' => 'LEFT',
         ]);
-        $this->belongsTo('Users', [
-            'foreignKey' => 'user_id',
+
+        $this->belongsTo('ServiceRecords', [
+            'foreignKey' => 'service_record_id',
             'joinType' => 'LEFT',
         ]);
     }
@@ -35,14 +41,15 @@ class RemindersTable extends Table
     public function validationDefault(Validator $validator): Validator
     {
         $validator
-            ->integer('vehicle_id')
-            ->allowEmptyString('vehicle_id');
-
-        $validator
             ->scalar('title')
-            ->maxLength('title', 150)
+            ->maxLength('title', 255)
             ->requirePresence('title', 'create')
             ->notEmptyString('title');
+
+        $validator
+            ->scalar('reminder_type')
+            ->maxLength('reminder_type', 50)
+            ->allowEmptyString('reminder_type');
 
         $validator
             ->date('due_date')
@@ -54,30 +61,31 @@ class RemindersTable extends Table
 
         $validator
             ->scalar('status')
-            ->maxLength('status', 30)
-            ->notEmptyString('status');
+            ->maxLength('status', 50)
+            ->allowEmptyString('status');
 
         return $validator;
     }
 
     public function buildRules(RulesChecker $rules): RulesChecker
     {
-        $rules->add($rules->existsIn(['vehicle_id'], 'Vehicles'), [
-            'errorField' => 'vehicle_id',
-            'message' => 'Selected vehicle does not exist.',
-        ]);
+        $rules->add($rules->existsIn(['vehicle_id'], 'Vehicles'), ['errorField' => 'vehicle_id']);
 
         return $rules;
     }
 
     public function findOverdue(SelectQuery $query): SelectQuery
     {
-        $today = (new Date(DateTime::now()->format('Y-m-d')))->format('Y-m-d');
-
-        return $query->where([
-            'Reminders.status NOT IN' => ['done', 'completed', 'dismissed'],
-            'Reminders.due_date IS NOT NULL',
-            'Reminders.due_date <' => $today,
-        ]);
+        return $query
+            ->where(function ($exp) {
+                return $exp->or([
+                    'Reminders.status' => 'overdue',
+                    $exp->and([
+                        'Reminders.due_date IS NOT' => null,
+                        'Reminders.due_date <' => date('Y-m-d'),
+                        'Reminders.status !=' => 'completed',
+                    ]),
+                ]);
+            });
     }
 }
