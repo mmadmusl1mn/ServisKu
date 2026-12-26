@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -143,6 +144,39 @@ class UsersController extends AppController
         $this->set(compact('user'));
 
         return null;
+    }
+
+    /**
+     * Change the signed-in user's own password. The current password must be correct.
+     *
+     * @return \Cake\Http\Response
+     */
+    public function changePassword(): Response
+    {
+        $this->request->allowMethod(['post']);
+        $user = $this->requireUser();
+
+        $current = (string)$this->request->getData('current_password');
+        $new = (string)$this->request->getData('new_password');
+        $repeat = (string)$this->request->getData('repeat_password');
+
+        if (!(new DefaultPasswordHasher())->check($current, $user->password)) {
+            $this->Flash->error('Your current password is wrong.');
+        } elseif (strlen($new) < 8) {
+            $this->Flash->error('The new password must be at least 8 characters.');
+        } elseif ($new !== $repeat) {
+            $this->Flash->error('The new passwords do not match.');
+        } else {
+            // The User entity hashes the password, so plain text is never saved.
+            $user = $this->Users->patchEntity($user, ['password' => $new]);
+            if ($this->Users->save($user)) {
+                $this->Flash->success('Your password has been changed.');
+            } else {
+                $this->Flash->error('Could not change your password.');
+            }
+        }
+
+        return $this->redirect(['action' => 'profile']);
     }
 
     /**
