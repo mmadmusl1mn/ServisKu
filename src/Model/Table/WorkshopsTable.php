@@ -50,6 +50,7 @@ class WorkshopsTable extends Table
             ->notEmptyString('city', 'City is required.');
 
         $validator->scalar('postcode')->maxLength('postcode', 5)->allowEmptyString('postcode');
+        $validator->scalar('phone')->maxLength('phone', 20)->allowEmptyString('phone');
         $validator->email('email')->allowEmptyString('email');
         $validator->boolean('is_authorised')->allowEmptyString('is_authorised');
 

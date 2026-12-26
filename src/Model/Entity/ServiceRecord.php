@@ -6,12 +6,12 @@ namespace App\Model\Entity;
 use Cake\ORM\Entity;
 
 /**
- * One service card (the digital version of the paper invoice).
+ * One record is one visit to the workshop, like one paper invoice.
  */
 class ServiceRecord extends Entity
 {
     /**
-     * Fields that a form is allowed to fill in.
+     * The boxes that a form is allowed to save.
      *
      * @var array<string, bool>
      */
@@ -39,7 +39,7 @@ class ServiceRecord extends Entity
     ];
 
     /**
-     * Virtual field `parts_cost`: the total minus labour.
+     *  Parts cost is the total minus labour. It is never below zero.
      *
      * @return float
      */

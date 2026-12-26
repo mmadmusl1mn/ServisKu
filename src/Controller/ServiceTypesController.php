@@ -1,0 +1,130 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use Cake\Event\EventInterface;
+use Cake\Http\Response;
+
+/**
+ * Admin pages for managing the types of service.
+ *
+ * @property \App\Model\Table\ServiceTypesTable $ServiceTypes
+ */
+class ServiceTypesController extends AppController
+{
+    /**
+     * Only admin can open these pages.
+     *
+     * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event The beforeFilter event.
+     * @return void
+     */
+    public function beforeFilter(EventInterface $event): void
+    {
+        parent::beforeFilter($event);
+        $this->requireRole(['admin']);
+    }
+
+    /**
+     * Shows the list, with search and category filter.
+     *
+     * @return void
+     */
+    public function index(): void
+    {
+        $search = $this->queryText('q');
+        $category = $this->queryText('category');
+
+        $query = $this->ServiceTypes->find()->orderBy(['category' => 'ASC', 'name' => 'ASC']);
+
+        if ($search !== '') {
+            $query->where([
+                'OR' => [
+                    'name LIKE' => "%{$search}%",
+                    'description LIKE' => "%{$search}%",
+                ],
+            ]);
+        }
+        if (in_array($category, ['periodic', 'repair', 'tyre', 'other'], true)) {
+            $query->where(['category' => $category]);
+        }
+
+        $serviceTypes = $this->paginate($query, ['limit' => 12]);
+
+        $usageCounts = $this->countRowsBy('ServiceRecords', 'service_type_id');
+
+        $this->set(compact('serviceTypes', 'usageCounts', 'search', 'category'));
+    }
+
+    /**
+     * Shows a blank form and saves a new service type.
+     *
+     * @return \Cake\Http\Response|null
+     */
+    public function add(): ?Response
+    {
+        $serviceType = $this->ServiceTypes->newEmptyEntity();
+
+        if ($this->request->is('post')) {
+            $serviceType = $this->ServiceTypes->patchEntity($serviceType, $this->request->getData());
+
+            if ($this->ServiceTypes->save($serviceType)) {
+                $this->Flash->success('Service type created.');
+
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error('Could not save service type.');
+        }
+
+        $this->set(compact('serviceType'));
+
+        return null;
+    }
+
+    /**
+     * Loads one service type and saves the changes.
+     *
+     * @param int $id Id from the URL.
+     * @return \Cake\Http\Response|null
+     */
+    public function edit(int $id): ?Response
+    {
+        $serviceType = $this->ServiceTypes->get($id);
+
+        if ($this->request->is(['patch', 'post', 'put'])) {
+            $serviceType = $this->ServiceTypes->patchEntity($serviceType, $this->request->getData());
+
+            if ($this->ServiceTypes->save($serviceType)) {
+                $this->Flash->success('Service type updated.');
+
+                return $this->redirect(['action' => 'index']);
+            }
+            $this->Flash->error('Could not update service type.');
+        }
+
+        $this->set(compact('serviceType'));
+
+        return null;
+    }
+
+    /**
+     * Deletes a service type only if no service card uses it.
+     *
+     * @param int $id Id from the URL.
+     * @return \Cake\Http\Response
+     */
+    public function delete(int $id): Response
+    {
+        $this->request->allowMethod(['post', 'delete']);
+        $serviceType = $this->ServiceTypes->get($id);
+
+        if ($this->ServiceTypes->ServiceRecords->exists(['service_type_id' => $id])) {
+            $this->Flash->error('Cannot delete this service type because service records use it.');
+        } else {
+            $this->ServiceTypes->deleteOrFail($serviceType);
+            $this->Flash->success('Service type deleted.');
+        }
+
+        return $this->redirect(['action' => 'index']);
+    }
+}
