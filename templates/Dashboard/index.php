@@ -51,7 +51,7 @@ $this->assign('page_title', 'Dashboard');
             <div class="card-body d-flex align-items-start justify-content-between gap-3">
                 <div>
                     <div class="kpi-label"><?= $authUser->isOwner() ? 'Total Maintenance Spend' : 'Service Revenue' ?></div>
-                    <div class="kpi-value mt-2">RM <?= number_format((float) $totalRevenue, 2) ?></div>
+                    <div class="kpi-value mt-2 text-nowrap"><span class="fs-6"></span> <?= number_format((float) $totalRevenue, 2) ?></div>
                     <div class="kpi-sub"><?= (int) $totalServiceRecords ?> service cards recorded</div>
                 </div>
                 <div class="kpi-icon kpi-icon-green"><i class="bi bi-cash-stack"></i></div>
