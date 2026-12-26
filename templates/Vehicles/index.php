@@ -8,6 +8,7 @@ $listUrl = $this->Url->build(['action' => 'index']);
         <h2 class="sk-page-title">Vehicles</h2>
         <p class="sk-page-subtitle">Find a vehicle by plate number, type or fuel.</p>
     </div>
+    <?= $this->Html->link('Add Vehicle', ['action' => 'add'], ['class' => 'btn btn-primary']) ?>
 </div>
 <div class="card mb-4">
     <form method="get" action="<?= h($listUrl) ?>" class="card-body row g-3 align-items-end">
@@ -35,7 +36,7 @@ $listUrl = $this->Url->build(['action' => 'index']);
 <div class="card">
     <div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead><tr><th>Plate</th><th>Vehicle model</th><th>Owner</th><th>Year</th><th>Mileage (km)</th></tr></thead>
+            <thead><tr><th>Plate</th><th>Vehicle model</th><th>Owner</th><th>Year</th><th>Mileage (km)</th><th>Actions</th></tr></thead>
             <tbody>
             <?php foreach ($vehicles as $vehicle): ?>
                 <tr>
@@ -44,10 +45,17 @@ $listUrl = $this->Url->build(['action' => 'index']);
                     <td><?= h($vehicle->owner->name ?? '—') ?></td>
                     <td><?= h($vehicle->year ?? '—') ?></td>
                     <td><?= $vehicle->current_mileage === null ? '—' : number_format((int)$vehicle->current_mileage) ?></td>
+                    <td class="text-nowrap">
+                        <?= $this->Html->link('Edit', ['action' => 'edit', $vehicle->id], ['class' => 'btn btn-sm sk-btn-tonal']) ?>
+                        <?= $this->Form->postLink('Delete', ['action' => 'delete', $vehicle->id], [
+                            'class' => 'btn btn-sm btn-outline-danger',
+                            'confirm' => 'Delete this vehicle and its linked service records and reminders? This cannot be undone.',
+                        ]) ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             <?php if (count($vehicles) === 0): ?>
-                <tr><td colspan="5" class="text-center py-4">No vehicles found.</td></tr>
+                <tr><td colspan="6" class="text-center py-4">No vehicles found.</td></tr>
             <?php endif; ?>
             </tbody>
         </table>
