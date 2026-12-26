@@ -21,7 +21,7 @@ use Cake\Http\Response;
 class ServiceRecordsController extends AppController
 {
     /**
-     * List service cards, with search, filters and page numbers.
+     * Shows all service cards with search and filters.
      *
      * @return void
      */
@@ -88,7 +88,7 @@ class ServiceRecordsController extends AppController
     }
 
     /**
-     * Show one service card with its parts, labour and linked reminders.
+     * Shows one card with its parts, labour and reminders.
      *
      * @param int $id Id from the URL.
      * @return void
@@ -106,7 +106,7 @@ class ServiceRecordsController extends AppController
     /**
      * Show the empty form (GET) or save a new service card (POST).
      *
-     * Saving also updates the vehicle's mileage and can create the next reminder.
+     * Saves a new card, updates mileage and can set the next reminder.
      *
      * @return \Cake\Http\Response|null
      */
@@ -142,7 +142,7 @@ class ServiceRecordsController extends AppController
     }
 
     /**
-     * Show the filled form (GET) or save the changes to a service card (POST).
+     * Loads a card and saves the changes.
      *
      * @param int $id Id from the URL.
      * @return \Cake\Http\Response|null
@@ -173,7 +173,7 @@ class ServiceRecordsController extends AppController
     }
 
     /**
-     * Delete a service card together with its part lines.
+     * Removes a card and its part lines.
      *
      * @param int $id Id from the URL.
      * @return \Cake\Http\Response
@@ -193,7 +193,7 @@ class ServiceRecordsController extends AppController
     }
 
     /**
-     * Open one service card as a PDF invoice.
+     * Opens one card as a PDF invoice.
      *
      * @param int $id Id from the URL.
      * @return \Cake\Http\Response
@@ -233,7 +233,7 @@ class ServiceRecordsController extends AppController
     }
 
     /**
-     * Turn the submitted form into the data to save, and work out the total.
+     * Reads the form and works out the total on the server.
      *
      * The total is always calculated here on the server:
      * total = labour + (quantity x unit price) of every part.
@@ -284,7 +284,7 @@ class ServiceRecordsController extends AppController
     /**
      * Save the card, its part lines, the vehicle mileage and the next reminder.
      *
-     * Everything runs in one transaction: if one step fails, nothing is saved.
+     * Saves everything together; if one part fails, nothing is saved.
      *
      * @param \App\Model\Entity\ServiceRecord $serviceRecord The card to save.
      * @param bool $createReminder Whether to create the next service reminder.

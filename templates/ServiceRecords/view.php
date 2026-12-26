@@ -1,6 +1,7 @@
 <?php
 /**
- * @var \App\View\AppView $this
+* Details of one service card. 
+* @var \App\View\AppView $this
  * @var \App\Model\Entity\ServiceRecord $serviceRecord
  */
 $this->assign('title', 'Service Card ' . ($serviceRecord->invoice_no ?? '#' . $serviceRecord->id));

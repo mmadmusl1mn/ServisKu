@@ -1,6 +1,7 @@
 <?php
 /**
- * @var \App\View\AppView $this
+* List of service cards. 
+* @var \App\View\AppView $this
  * @var \App\Model\Entity\ServiceRecord[] $serviceRecords
  */
 $this->assign('title', 'Service Records');

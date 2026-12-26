@@ -1,6 +1,7 @@
 <?php
 /**
- * @var \App\View\AppView $this
+* Form to change a service card. 
+* @var \App\View\AppView $this
  * @var \App\Model\Entity\ServiceRecord $serviceRecord
  */
 $this->assign('title', 'Edit Service Card');
