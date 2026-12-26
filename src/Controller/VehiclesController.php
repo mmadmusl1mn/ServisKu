@@ -47,8 +47,18 @@ class VehiclesController extends AppController
             $query->where(['VehicleModels.fuel_type' => $fuelType]);
         }
 
+        $expiring = $this->queryText('expiring') === '1';
+        if ($expiring) {
+            $query->where([
+                'OR' => [
+                    'Vehicles.road_tax_expiry <' => $expiryLimit,
+                    'Vehicles.insurance_expiry <' => $expiryLimit,
+                ],
+            ]);
+        }
+
         $vehicles = $this->paginate($query, ['limit' => 12, 'maxLimit' => 12]);
-        $this->set('expiryLimit', $expiryLimit);
+        $this->set(compact('expiryLimit', 'expiring'));
         $this->set(compact('vehicles', 'search', 'types', 'fuels', 'vehicleType', 'fuelType'));
     }
 
