@@ -46,6 +46,7 @@ $listUrl = $this->Url->build(['action' => 'index']);
                     <td><?= h($vehicle->year ?? '—') ?></td>
                     <td><?= $vehicle->current_mileage === null ? '—' : number_format((int)$vehicle->current_mileage) ?></td>
                     <td class="text-nowrap">
+                        <?= $this->Html->link('View', ['action' => 'view', $vehicle->id], ['class' => 'btn btn-sm sk-btn-tonal']) ?>
                         <?= $this->Html->link('Edit', ['action' => 'edit', $vehicle->id], ['class' => 'btn btn-sm sk-btn-tonal']) ?>
                         <?= $this->Form->postLink('Delete', ['action' => 'delete', $vehicle->id], [
                             'class' => 'btn btn-sm btn-outline-danger',

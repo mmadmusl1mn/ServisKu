@@ -153,4 +153,28 @@ class VehiclesController extends AppController
 
         return $this->redirect(['action' => 'index']);
     }
+
+    /**
+     * Show a vehicle with its recent services and reminders.
+     *
+     * @param int $id Vehicle ID.
+     * @return void
+     */
+    public function view(int $id): void
+    {
+        $user = $this->requireUser();
+        $vehicle = $this->Vehicles->get($id, contain: ['Owners', 'VehicleModels']);
+        if ($user->isOwner() && (int)$vehicle->user_id !== (int)$user->id) {
+            throw new ForbiddenException('You can only view your own vehicles.');
+        }
+
+        $this->Vehicles->loadInto($vehicle, [
+            'ServiceRecords' => fn($query) => $query
+                ->contain(['Workshops', 'ServiceTypes'])
+                ->orderBy(['ServiceRecords.service_date' => 'DESC', 'ServiceRecords.id' => 'DESC']),
+            'Reminders' => fn($query) => $query
+                ->orderBy(['Reminders.created_at' => 'DESC', 'Reminders.id' => 'DESC']),
+        ]);
+        $this->set(compact('vehicle'));
+    }
 }
