@@ -1,5 +1,7 @@
 <?php
 /**
+ * List of service types with search and filter.
+ *
  * @var \App\View\AppView $this
  */
 $this->assign('title', 'Service Types');

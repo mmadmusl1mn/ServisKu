@@ -1,6 +1,8 @@
 <?php
 /**
- * @var \App\View\AppView $this
+ * Form to add a new service type.
+ * 
+* @var \App\View\AppView $this
  * @var \App\Model\Entity\ServiceType $serviceType
  */
 $this->assign('title', 'Add Service Type');
