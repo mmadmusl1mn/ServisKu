@@ -8,8 +8,17 @@ use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
+/**
+ * Setup, form checks and searches for the `reminders` table.
+ */
 class RemindersTable extends Table
 {
+    /**
+     * Set the table name, the date fields and the links to other tables.
+     *
+     * @param array<string, mixed> $config Table settings from CakePHP.
+     * @return void
+     */
     public function initialize(array $config): void
     {
         parent::initialize($config);
@@ -38,8 +47,19 @@ class RemindersTable extends Table
         ]);
     }
 
+    /**
+     * Check what the user typed in the form.
+     *
+     * @param \Cake\Validation\Validator $validator Empty validator from CakePHP.
+     * @return \Cake\Validation\Validator
+     */
     public function validationDefault(Validator $validator): Validator
     {
+        $validator
+            ->integer('vehicle_id')
+            ->requirePresence('vehicle_id', 'create')
+            ->notEmptyString('vehicle_id', 'Please choose a vehicle.');
+
         $validator
             ->scalar('title')
             ->maxLength('title', 255)
@@ -47,26 +67,38 @@ class RemindersTable extends Table
             ->notEmptyString('title');
 
         $validator
-            ->scalar('reminder_type')
-            ->maxLength('reminder_type', 50)
-            ->allowEmptyString('reminder_type');
+            ->inList('reminder_type', ['date', 'mileage'])
+            ->notEmptyString('reminder_type');
 
         $validator
             ->date('due_date')
-            ->allowEmptyDate('due_date');
+            ->notEmptyDate(
+                'due_date',
+                'Please enter the due date.',
+                fn($context) => ($context['data']['reminder_type'] ?? '') === 'date',
+            );
 
         $validator
-            ->integer('due_mileage')
-            ->allowEmptyString('due_mileage');
+            ->nonNegativeInteger('due_mileage')
+            ->notEmptyString(
+                'due_mileage',
+                'Please enter the due mileage.',
+                fn($context) => ($context['data']['reminder_type'] ?? '') === 'mileage',
+            );
 
         $validator
-            ->scalar('status')
-            ->maxLength('status', 50)
-            ->allowEmptyString('status');
+            ->inList('status', ['open', 'done'])
+            ->notEmptyString('status');
 
         return $validator;
     }
 
+    /**
+     * Make sure the chosen car exists in the database.
+     *
+     * @param \Cake\ORM\RulesChecker $rules Empty rules from CakePHP.
+     * @return \Cake\ORM\RulesChecker
+     */
     public function buildRules(RulesChecker $rules): RulesChecker
     {
         $rules->add($rules->existsIn(['vehicle_id'], 'Vehicles'), ['errorField' => 'vehicle_id']);
@@ -74,18 +106,22 @@ class RemindersTable extends Table
         return $rules;
     }
 
+    /**
+     * Find open reminders that are late, by date or by mileage. Same rule as isOverdue().
+     *
+     * @param \Cake\ORM\Query\SelectQuery $query Query to narrow down.
+     * @return \Cake\ORM\Query\SelectQuery
+     */
     public function findOverdue(SelectQuery $query): SelectQuery
     {
         return $query
-            ->where(function ($exp) {
-                return $exp->or([
-                    'Reminders.status' => 'overdue',
-                    $exp->and([
-                        'Reminders.due_date IS NOT' => null,
-                        'Reminders.due_date <' => date('Y-m-d'),
-                        'Reminders.status !=' => 'completed',
-                    ]),
-                ]);
-            });
+            ->contain(['Vehicles'])
+            ->where([
+                'Reminders.status' => 'open',
+                'OR' => [
+                    'Reminders.due_date <' => date('Y-m-d'),
+                    'Reminders.due_mileage <= Vehicles.current_mileage',
+                ],
+            ]);
     }
 }

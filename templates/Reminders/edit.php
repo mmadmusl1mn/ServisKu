@@ -3,7 +3,6 @@
  * @var \App\View\AppView $this
  * @var \App\Model\Entity\Reminder $reminder
  * @var \Cake\Collection\CollectionInterface|string[] $vehicles
- * @var \Cake\Collection\CollectionInterface|string[] $users
  */
 ?>
 <div class="reminders form content">
@@ -12,13 +11,11 @@
     <fieldset>
         <?php
             echo $this->Form->control('vehicle_id', ['options' => $vehicles, 'empty' => true]);
-            echo $this->Form->control('user_id', ['options' => $users, 'empty' => true]);
             echo $this->Form->control('title');
-            echo $this->Form->control('reminder_type');
+            echo $this->Form->control('reminder_type', ['options' => ['date' => 'Date', 'mileage' => 'Mileage']]);
             echo $this->Form->control('due_date', ['empty' => true]);
             echo $this->Form->control('due_mileage');
-            echo $this->Form->control('status');
-            echo $this->Form->control('notes');
+            echo $this->Form->control('status', ['options' => ['open' => 'Open', 'done' => 'Done']]);
         ?>
     </fieldset>
     <?= $this->Form->button(__('Submit')) ?>

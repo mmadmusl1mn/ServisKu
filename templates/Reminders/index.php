@@ -50,4 +50,5 @@
             </tbody>
         </table>
     </div>
+    <?= $this->element('pagination') ?>
 </div>

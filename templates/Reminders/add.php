@@ -12,10 +12,10 @@
         <?php
             echo $this->Form->control('vehicle_id', ['options' => $vehicles, 'empty' => true]);
             echo $this->Form->control('title');
-            echo $this->Form->control('reminder_type');
+            echo $this->Form->control('reminder_type', ['options' => ['date' => 'Date', 'mileage' => 'Mileage']]);
             echo $this->Form->control('due_date', ['empty' => true]);
             echo $this->Form->control('due_mileage');
-            echo $this->Form->control('status', ['default' => 'pending']);
+            echo $this->Form->control('status', ['options' => ['open' => 'Open', 'done' => 'Done']]);
         ?>
     </fieldset>
     <?= $this->Form->button(__('Submit')) ?>
