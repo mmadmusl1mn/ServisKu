@@ -88,4 +88,5 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
             </tbody>
         </table>
     </div>
+    <?= $this->element('pagination') ?>
 </div>
