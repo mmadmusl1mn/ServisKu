@@ -116,9 +116,3 @@ Default password for all seeded demo accounts: `password123`
 | **Vehicle Owner** | Moh Yassir Bin Bensaudi | `2023652378@student.uitm.edu.my` | Manage own vehicles, view service history & PDF invoices, track reminders |
 | **Vehicle Owner** | Muhammad Syahkir Bin Mohamad Rosdi | `2023870286@student.uitm.edu.my` | Manage own vehicles, view service history & PDF invoices, track reminders |
 
----
-
-## Documentation
-
-- [ERD and workflows](docs/ERD_AND_WORKFLOW.md)
-- Report and user manual draft: `docs/IMS566_ServisKu_Report_Draft.docx`
