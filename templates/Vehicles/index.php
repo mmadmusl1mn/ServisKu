@@ -50,7 +50,7 @@ $listUrl = $this->Url->build(['action' => 'index']);
                         <?= $this->Html->link('Edit', ['action' => 'edit', $vehicle->id], ['class' => 'btn btn-sm sk-btn-tonal']) ?>
                         <?= $this->Form->postLink('Delete', ['action' => 'delete', $vehicle->id], [
                             'class' => 'btn btn-sm btn-outline-danger',
-                            'confirm' => 'Delete this vehicle and its linked service records and reminders? This cannot be undone.',
+                            'confirm' => 'Delete this vehicle and its reminders? This cannot be undone.',
                         ]) ?>
                     </td>
                 </tr>
