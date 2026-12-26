@@ -6,12 +6,12 @@ namespace App\Model\Entity;
 use Cake\ORM\Entity;
 
 /**
- * One service package.
+ * One kind of service the workshop offers, like an oil change.
  */
 class ServiceType extends Entity
 {
     /**
-     * Fields that a form is allowed to fill in.
+     * The boxes that the service type form is allowed to save.
      *
      * @var array<string, bool>
      */

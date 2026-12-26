@@ -8,12 +8,12 @@ use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
 /**
- * Table class for `service_types`: service packages and their recommended intervals.
+ * Settings and rules for the service_types table.
  */
 class ServiceTypesTable extends Table
 {
     /**
-     * Name the table, its timestamps and its relationships (the lines in the ERD).
+     * Sets the table name, save times and link to service records.
      *
      * @param array<string, mixed> $config Table settings from CakePHP.
      * @return void
@@ -39,7 +39,7 @@ class ServiceTypesTable extends Table
     }
 
     /**
-     * Check the form input for one service type before it reaches the database.
+     * Checks the form: name, category and how often to repeat.
      *
      * @param \Cake\Validation\Validator $validator Empty validator from CakePHP.
      * @return \Cake\Validation\Validator
@@ -70,7 +70,7 @@ class ServiceTypesTable extends Table
     }
 
     /**
-     * Check values against rows already in the database (unique values, existing parents).
+     * Stops two service types from having the same name.
      *
      * @param \Cake\ORM\RulesChecker $rules Empty rules from CakePHP.
      * @return \Cake\ORM\RulesChecker
