@@ -124,4 +124,19 @@ class RemindersTable extends Table
                 ],
             ]);
     }
+
+    /**
+     * Find open reminders with a due date from today until 7 days from now.
+     *
+     * @param \Cake\ORM\Query\SelectQuery $query Query to narrow down.
+     * @return \Cake\ORM\Query\SelectQuery
+     */
+    public function findDueSoon(SelectQuery $query): SelectQuery
+    {
+        return $query->where([
+            'Reminders.status' => 'open',
+            'Reminders.due_date >=' => date('Y-m-d'),
+            'Reminders.due_date <=' => date('Y-m-d', strtotime('+7 days')),
+        ]);
+    }
 }
