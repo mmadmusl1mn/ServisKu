@@ -13,7 +13,7 @@ use Cake\Validation\Validator;
 class ServiceRecordPartsTable extends Table
 {
     /**
-     * Name the table, its timestamps and its relationships (the lines in the ERD).
+     *  Sets up the service_record_parts table. Each row is one part used on one service card.
      *
      * @param array<string, mixed> $config Table settings from CakePHP.
      * @return void

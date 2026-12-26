@@ -8,7 +8,7 @@ use Cake\ORM\Table;
 use Cake\Validation\Validator;
 
 /**
- * Table class for `service_records`: service cards / invoices.
+ * Sets up the service_records table. A card belongs to a vehicle, workshop and service type, and has many part lines.
  */
 class ServiceRecordsTable extends Table
 {

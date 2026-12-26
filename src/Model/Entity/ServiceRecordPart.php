@@ -6,12 +6,12 @@ namespace App\Model\Entity;
 use Cake\ORM\Entity;
 
 /**
- * One part line on a service card.
+ * One line on a service card: which part, how many, and the price.
  */
 class ServiceRecordPart extends Entity
 {
     /**
-     * Fields that a form is allowed to fill in.
+     * The boxes that a form is allowed to save for one part line.
      *
      * @var array<string, bool>
      */
@@ -27,7 +27,7 @@ class ServiceRecordPart extends Entity
     ];
 
     /**
-     * Virtual field `subtotal`: quantity x unit price.
+     * Cost of this line: quantity times the price of one.
      *
      * @return float
      */
