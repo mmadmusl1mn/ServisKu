@@ -8,6 +8,7 @@ use App\Model\Entity\Vehicle;
 use App\Model\Table\RemindersTable;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
+use Cake\I18n\Date;
 
 /**
  * @property \App\Model\Table\VehiclesTable $Vehicles
@@ -28,6 +29,7 @@ class VehiclesController extends AppController
         $vehicleType = $this->queryText('vehicle_type');
         $fuelType = $this->queryText('fuel_type');
 
+        $expiryLimit = Date::today()->addDays(30);
         $query = $this->Vehicles->find()
             ->contain(['Owners', 'VehicleModels'])
             ->orderBy(['Vehicles.created_at' => 'DESC', 'Vehicles.id' => 'DESC']);
@@ -46,6 +48,7 @@ class VehiclesController extends AppController
         }
 
         $vehicles = $this->paginate($query, ['limit' => 12, 'maxLimit' => 12]);
+        $this->set('expiryLimit', $expiryLimit);
         $this->set(compact('vehicles', 'search', 'types', 'fuels', 'vehicleType', 'fuelType'));
     }
 

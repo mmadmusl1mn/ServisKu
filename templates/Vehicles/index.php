@@ -40,7 +40,13 @@ $listUrl = $this->Url->build(['action' => 'index']);
             <tbody>
             <?php foreach ($vehicles as $vehicle): ?>
                 <tr>
-                    <th scope="row"><?= h($vehicle->plate) ?></th>
+                    <th scope="row">
+                        <?= h($vehicle->plate) ?>
+                        <?php if ($vehicle->road_tax_expiry?->lessThan($expiryLimit)
+                            || $vehicle->insurance_expiry?->lessThan($expiryLimit)): ?>
+                            <span class="badge text-bg-warning">Expiring soon</span>
+                        <?php endif; ?>
+                    </th>
                     <td><?= h($vehicle->vehicle_model->full_name ?? '—') ?></td>
                     <td><?= h($vehicle->owner->name ?? '—') ?></td>
                     <td><?= h($vehicle->year ?? '—') ?></td>
