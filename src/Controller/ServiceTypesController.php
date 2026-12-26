@@ -7,14 +7,14 @@ use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
 /**
- * Admin module: service packages and their recommended intervals.
+ * Admin pages for managing the types of service.
  *
  * @property \App\Model\Table\ServiceTypesTable $ServiceTypes
  */
 class ServiceTypesController extends AppController
 {
     /**
-     * Only admins may use this module.
+     * Only admin can open these pages.
      *
      * @param \Cake\Event\EventInterface<\Cake\Controller\Controller> $event The beforeFilter event.
      * @return void
@@ -26,7 +26,7 @@ class ServiceTypesController extends AppController
     }
 
     /**
-     * List service types, with search, filters and page numbers.
+     * Shows the list, with search and category filter.
      *
      * @return void
      */
@@ -57,7 +57,7 @@ class ServiceTypesController extends AppController
     }
 
     /**
-     * Show the empty form (GET) or save a new service type (POST).
+     * Shows a blank form and saves a new service type.
      *
      * @return \Cake\Http\Response|null
      */
@@ -82,7 +82,7 @@ class ServiceTypesController extends AppController
     }
 
     /**
-     * Show the filled form (GET) or save the changes to a service type (POST).
+     * Loads one service type and saves the changes.
      *
      * @param int $id Id from the URL.
      * @return \Cake\Http\Response|null
@@ -108,7 +108,7 @@ class ServiceTypesController extends AppController
     }
 
     /**
-     * Delete a service type that no service card is using.
+     * Deletes a service type only if no service card uses it.
      *
      * @param int $id Id from the URL.
      * @return \Cake\Http\Response
