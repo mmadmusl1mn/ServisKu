@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Cake\Database\Exception\DatabaseException;
+use Cake\Database\Exception\QueryException;
 use Cake\Event\EventInterface;
 use Cake\Http\Response;
 
@@ -138,7 +138,7 @@ class VehicleModelsController extends AppController
         try {
             $this->VehicleModels->delete($vehicleModel);
             $this->Flash->success('Vehicle model deleted.');
-        } catch (DatabaseException $e) {
+        } catch (QueryException $e) {
             $this->Flash->error('Cannot delete this model because registered vehicles currently reference it.');
         }
 

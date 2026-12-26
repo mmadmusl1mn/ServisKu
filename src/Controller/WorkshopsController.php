@@ -162,6 +162,16 @@ class WorkshopsController extends AppController
         $this->request->allowMethod(['post', 'delete']);
         $workshop = $this->Workshops->get($id);
         $name = $workshop->name;
+
+        // Old service cards and staff still need this workshop, so do not delete it.
+        $hasStaff = $this->Workshops->Users->exists(['workshop_id' => $id]);
+        $hasServiceCards = $this->Workshops->ServiceRecords->exists(['workshop_id' => $id]);
+        if ($hasStaff || $hasServiceCards) {
+            $this->Flash->error("Cannot delete \"{$name}\" because it has staff or service cards.");
+
+            return $this->redirect(['action' => 'index']);
+        }
+
         $this->Workshops->delete($workshop);
         $this->Flash->success("Workshop \"{$name}\" deleted.");
 
