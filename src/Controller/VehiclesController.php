@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Entity\User;
+use App\Model\Entity\Vehicle;
 use App\Model\Table\RemindersTable;
 use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
@@ -78,8 +80,8 @@ class VehiclesController extends AppController
     {
         $user = $this->requireUser();
         $vehicle = $id === null ? $this->Vehicles->newEmptyEntity() : $this->Vehicles->get($id);
-        if ($id !== null && $user->isOwner() && (int)$vehicle->user_id !== (int)$user->id) {
-            throw new ForbiddenException('You can only edit your own vehicles.');
+        if ($id !== null) {
+            $this->authorizeOwnerAccess($user, $vehicle);
         }
 
         $owners = [];
@@ -139,9 +141,7 @@ class VehiclesController extends AppController
         $this->request->allowMethod(['post', 'delete']);
         $user = $this->requireUser();
         $vehicle = $this->Vehicles->get($id);
-        if ($user->isOwner() && (int)$vehicle->user_id !== (int)$user->id) {
-            throw new ForbiddenException('You can only delete your own vehicles.');
-        }
+        $this->authorizeOwnerAccess($user, $vehicle);
 
         if (!class_exists(RemindersTable::class)) {
             $this->Flash->error('Deletion is unavailable until the reminders module is installed.');
@@ -164,9 +164,7 @@ class VehiclesController extends AppController
     {
         $user = $this->requireUser();
         $vehicle = $this->Vehicles->get($id, contain: ['Owners', 'VehicleModels']);
-        if ($user->isOwner() && (int)$vehicle->user_id !== (int)$user->id) {
-            throw new ForbiddenException('You can only view your own vehicles.');
-        }
+        $this->authorizeOwnerAccess($user, $vehicle);
 
         $this->Vehicles->loadInto($vehicle, [
             'ServiceRecords' => fn($query) => $query
@@ -176,5 +174,19 @@ class VehiclesController extends AppController
                 ->orderBy(['Reminders.created_at' => 'DESC', 'Reminders.id' => 'DESC']),
         ]);
         $this->set(compact('vehicle'));
+    }
+
+    /**
+     * Restrict owners to their own vehicles.
+     *
+     * @param \App\Model\Entity\User $user Signed-in user.
+     * @param \App\Model\Entity\Vehicle $vehicle Requested vehicle.
+     * @return void
+     */
+    private function authorizeOwnerAccess(User $user, Vehicle $vehicle): void
+    {
+        if ($user->isOwner() && (int)$vehicle->user_id !== (int)$user->id) {
+            throw new ForbiddenException('You can only access your own vehicles.');
+        }
     }
 }
