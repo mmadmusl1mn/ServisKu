@@ -158,6 +158,9 @@ class VehiclesController extends AppController
 
         if (!class_exists(RemindersTable::class)) {
             $this->Flash->error('Deletion is unavailable until the reminders module is installed.');
+        } elseif ($this->Vehicles->ServiceRecords->exists(['vehicle_id' => $id])) {
+            // Keep the vehicle, because its service cards and invoices would be deleted too.
+            $this->Flash->error('Cannot delete this vehicle because it has service records.');
         } elseif ($this->Vehicles->delete($vehicle)) {
             $this->Flash->success('Vehicle deleted.');
         } else {
