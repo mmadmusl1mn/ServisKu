@@ -33,6 +33,8 @@ class PartsController extends AppController
     public function index(): void
     {
         $search = $this->queryText('q');
+        $minPrice = $this->queryText('min_price');
+        $maxPrice = $this->queryText('max_price');
         $query = $this->Parts->find()->orderBy(['name' => 'ASC']);
 
         if ($search !== '') {
@@ -44,11 +46,19 @@ class PartsController extends AppController
             ]);
         }
 
+        // An empty box means no price limit.
+        if (is_numeric($minPrice)) {
+            $query->where(['unit_price >=' => $minPrice]);
+        }
+        if (is_numeric($maxPrice)) {
+            $query->where(['unit_price <=' => $maxPrice]);
+        }
+
         $parts = $this->paginate($query, ['limit' => 12]);
 
         $usageCounts = $this->countRowsBy('ServiceRecordParts', 'part_id');
 
-        $this->set(compact('parts', 'usageCounts', 'search'));
+        $this->set(compact('parts', 'usageCounts', 'search', 'minPrice', 'maxPrice'));
     }
 
     /**
