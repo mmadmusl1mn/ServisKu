@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Entity\User;
 use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Event\EventInterface;
+use Cake\Http\Exception\ForbiddenException;
 use Cake\Http\Response;
 
 /**
@@ -39,6 +41,8 @@ class UsersController extends AppController
 
         $result = $this->Authentication->getResult();
         if ($result && $result->isValid()) {
+            // Always start in the account's own role.
+            $this->request->getSession()->delete('ActiveView');
             $user = $this->currentUser();
             $this->Flash->success('Welcome back, ' . ($user->name ?? 'User') . '!');
 
@@ -112,9 +116,32 @@ class UsersController extends AppController
     {
         $this->request->allowMethod(['post']);
         $this->Authentication->logout();
+        $this->request->getSession()->delete('ActiveView');
         $this->Flash->info('You have been logged out safely.');
 
         return $this->redirect(['controller' => 'Users', 'action' => 'login']);
+    }
+
+    /**
+     * Change between the Admin, Workshop and Owner views of the same account.
+     *
+     * @return \Cake\Http\Response
+     */
+    public function switchView(): Response
+    {
+        $this->request->allowMethod(['post']);
+        $user = $this->requireUser();
+        $view = $this->request->getData('view');
+
+        // Check again here, because a grey button can still be sent by hand.
+        if (!is_string($view) || !in_array($view, $user->availableViews(), true)) {
+            throw new ForbiddenException('Your account is not set up for this view.');
+        }
+
+        $this->request->getSession()->write('ActiveView', $view);
+        $this->Flash->success('You are now in ' . User::VIEWS[$view] . ' view.');
+
+        return $this->redirect(['controller' => 'Dashboard', 'action' => 'index']);
     }
 
     /**
@@ -204,8 +231,19 @@ class UsersController extends AppController
             ]);
         }
 
-        if (in_array($role, ['owner', 'workshop', 'admin'], true)) {
-            $query->where(['Users.role' => $role]);
+        if ($role === 'owner') {
+            // Includes staff and admins who are also vehicle owners.
+            $query->find('vehicleOwners');
+        } elseif ($role === 'workshop') {
+            // Includes owners and admins who also work at a workshop.
+            $query->where([
+                'OR' => [
+                    'Users.role' => 'workshop',
+                    'Users.workshop_id IS NOT' => null,
+                ],
+            ]);
+        } elseif ($role === 'admin') {
+            $query->where(['Users.role' => 'admin']);
         }
 
         // Let the database count these too, so the count columns can be sorted.
@@ -250,7 +288,7 @@ class UsersController extends AppController
             if ($role === 'workshop' && empty($data['workshop_id'])) {
                 $user->setError('workshop_id', ['Assigned workshop is required for Workshop Staff.']);
             } else {
-                $data['workshop_id'] = $role === 'workshop' ? (int)$data['workshop_id'] : null;
+                $data = $this->cleanAccess($data, $role);
                 $user = $this->Users->patchEntity($user, $data);
                 if ($this->Users->save($user)) {
                     $this->Flash->success('User account created.');
@@ -281,14 +319,19 @@ class UsersController extends AppController
         if ($this->request->is(['patch', 'post', 'put'])) {
             $data = $this->request->getData();
             $role = (string)($data['role'] ?? $user->role);
+            $access = $this->cleanAccess($data, $role);
+            $staysOwner = $role === 'owner' || $access['is_owner'];
 
             if ((int)$user->id === (int)$authUser->id && $role !== 'admin') {
                 $this->Flash->error('You cannot demote your own active admin account.');
             } elseif ($role === 'workshop' && empty($data['workshop_id'])) {
                 $user->setError('workshop_id', ['Assigned workshop is required for Workshop Staff.']);
                 $this->Flash->error('Please select a workshop for Workshop Staff.');
+            } elseif (!$staysOwner && $this->Users->Vehicles->exists(['user_id' => $id])) {
+                $user->setError('is_owner', ['This user still has registered vehicles, so owner access must stay on.']);
+                $this->Flash->error('Could not update user. Please check the form.');
             } else {
-                $data['workshop_id'] = $role === 'workshop' ? (int)$data['workshop_id'] : null;
+                $data = $access;
                 if (empty($data['password'])) {
                     unset($data['password']);
                 }
@@ -306,6 +349,25 @@ class UsersController extends AppController
         $this->set(compact('user', 'workshops'));
 
         return null;
+    }
+
+    /**
+     * Prepare the settings that give an account a second view.
+     *
+     * Staff must have a workshop. For owners and admins it is optional.
+     *
+     * @param array<string, mixed> $data Form data.
+     * @param string $role Role chosen in the form.
+     * @return array<string, mixed>
+     */
+    private function cleanAccess(array $data, string $role): array
+    {
+        $workshopId = (int)($data['workshop_id'] ?? 0);
+        $data['workshop_id'] = $workshopId > 0 ? $workshopId : null;
+        // The role "owner" already has the Owner view, so the tick is only for staff and admins.
+        $data['is_owner'] = $role !== 'owner' && !empty($data['is_owner']);
+
+        return $data;
     }
 
     /**

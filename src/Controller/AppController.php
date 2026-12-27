@@ -91,6 +91,8 @@ class AppController extends Controller
                 ->contain(['Workshops'])
                 ->where(['Users.id' => $identity->getIdentifier()])
                 ->first();
+            // The switch in the menu saves the chosen view in the session.
+            $user?->useView($this->request->getSession()->read('ActiveView'));
             $this->signedInUser = $user;
         }
 
@@ -116,6 +118,8 @@ class AppController extends Controller
     /**
      * Allow only the given roles into a page.
      *
+     * The view in use now is checked, so staff in Owner view are treated as an owner.
+     *
      * @param array<string> $allowedRoles Any of 'owner', 'workshop' and 'admin'.
      * @return \App\Model\Entity\User
      * @throws \Cake\Http\Exception\ForbiddenException When the role is not allowed (error 403).
@@ -123,7 +127,7 @@ class AppController extends Controller
     protected function requireRole(array $allowedRoles): User
     {
         $user = $this->requireUser();
-        if (!in_array($user->role, $allowedRoles, true)) {
+        if (!in_array($user->currentView(), $allowedRoles, true)) {
             throw new ForbiddenException('Access denied. Your role does not have permission to open this page.');
         }
 
