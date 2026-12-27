@@ -35,7 +35,7 @@ class ServiceTypesController extends AppController
         $search = $this->queryText('q');
         $category = $this->queryText('category');
 
-        $query = $this->ServiceTypes->find()->orderBy(['category' => 'ASC', 'name' => 'ASC']);
+        $query = $this->ServiceTypes->find();
 
         if ($search !== '') {
             $query->where([
@@ -49,7 +49,26 @@ class ServiceTypesController extends AppController
             $query->where(['category' => $category]);
         }
 
-        $serviceTypes = $this->paginate($query, ['limit' => 12]);
+        // Let the database count these too, so the count columns can be sorted.
+        $query->selectAlso([
+            'used_count' => $this->fetchTable('ServiceRecords')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['ServiceRecords.service_type_id = ServiceTypes.id']),
+        ]);
+
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $serviceTypes = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['ServiceTypes.category' => 'ASC', 'ServiceTypes.name' => 'ASC'],
+            'sortableFields' => [
+                'name',
+                'category',
+                'interval_km',
+                'interval_months',
+                'used_count',
+            ],
+        ]);
 
         $usageCounts = $this->countRowsBy('ServiceRecords', 'service_type_id');
 

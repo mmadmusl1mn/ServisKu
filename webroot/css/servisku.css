@@ -1132,6 +1132,64 @@ h1, h2, h3, h4, h5, h6,
     --bs-table-bg: transparent;
 }
 
+/* Column titles that sort the table: links on list pages, buttons on short tables. */
+.table thead th a,
+.sk-sort {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Up-down arrow: this column can be sorted. The arrows come from Bootstrap Icons. */
+.table thead th a::after,
+.sk-sort::after {
+    content: '\f698';
+    display: inline-block;
+    margin-left: 4px;
+    font-family: 'bootstrap-icons';
+    font-size: 0.9rem;
+    font-weight: 400;
+    line-height: 1;
+    vertical-align: -0.15em;
+    opacity: 0.6;
+}
+
+.table thead th a:hover,
+.sk-sort:hover {
+    color: var(--sk-text-primary);
+}
+
+.table thead th a:hover::after,
+.sk-sort:hover::after {
+    opacity: 1;
+}
+
+/* One blue arrow: the table is sorted by this column, in this direction. */
+.table thead th a.asc,
+.table thead th a.desc,
+.sk-sort.asc,
+.sk-sort.desc {
+    color: var(--sk-accent);
+}
+
+.table thead th a.asc::after,
+.sk-sort.asc::after {
+    content: '\f148';
+    opacity: 1;
+}
+
+.table thead th a.desc::after,
+.sk-sort.desc::after {
+    content: '\f128';
+    opacity: 1;
+}
+
 /* Keep plates, invoice numbers and buttons on one line. */
 .table code,
 .plate-badge,

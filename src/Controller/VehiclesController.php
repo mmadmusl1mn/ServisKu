@@ -31,8 +31,7 @@ class VehiclesController extends AppController
 
         $expiryLimit = Date::today()->addDays(30);
         $query = $this->Vehicles->find()
-            ->contain(['Owners', 'VehicleModels'])
-            ->orderBy(['Vehicles.created_at' => 'DESC', 'Vehicles.id' => 'DESC']);
+            ->contain(['Owners', 'VehicleModels']);
 
         if ($user->isOwner()) {
             $query->where(['Vehicles.user_id' => $user->id]);
@@ -57,7 +56,20 @@ class VehiclesController extends AppController
             ]);
         }
 
-        $vehicles = $this->paginate($query, ['limit' => 12, 'maxLimit' => 12]);
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $vehicles = $this->paginate($query, [
+            'limit' => 12,
+            'maxLimit' => 12,
+            'order' => ['Vehicles.created_at' => 'DESC', 'Vehicles.id' => 'DESC'],
+            'sortableFields' => [
+                'plate',
+                'VehicleModels.make',
+                'Owners.name',
+                'year',
+                'current_mileage',
+            ],
+        ]);
         $this->set(compact('expiryLimit', 'expiring'));
         $this->set(compact('vehicles', 'search', 'types', 'fuels', 'vehicleType', 'fuelType'));
     }

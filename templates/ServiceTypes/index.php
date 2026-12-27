@@ -43,11 +43,11 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>Package Name</th>
-                    <th>Category</th>
-                    <th>Interval (km)</th>
-                    <th>Interval (months)</th>
-                    <th class="text-center">Used</th>
+                    <th><?= $this->Paginator->sort('name', 'Package Name') ?></th>
+                    <th><?= $this->Paginator->sort('category', 'Category') ?></th>
+                    <th><?= $this->Paginator->sort('interval_km', 'Interval (km)') ?></th>
+                    <th><?= $this->Paginator->sort('interval_months', 'Interval (months)') ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('used_count', 'Used', ['direction' => 'desc']) ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

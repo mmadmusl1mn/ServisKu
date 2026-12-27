@@ -42,7 +42,7 @@ $listUrl = $this->Url->build(['action' => 'index']);
 <div class="card">
     <div class="table-responsive">
         <table class="table align-middle mb-0">
-            <thead><tr><th>Plate</th><th>Vehicle model</th><th>Owner</th><th>Year</th><th>Mileage (km)</th><th>Actions</th></tr></thead>
+            <thead><tr><th><?= $this->Paginator->sort('plate', 'Plate') ?></th><th><?= $this->Paginator->sort('VehicleModels.make', 'Vehicle model') ?></th><th><?= $this->Paginator->sort('Owners.name', 'Owner') ?></th><th><?= $this->Paginator->sort('year', 'Year') ?></th><th><?= $this->Paginator->sort('current_mileage', 'Mileage (km)') ?></th><th>Actions</th></tr></thead>
             <tbody>
             <?php foreach ($vehicles as $vehicle): ?>
                 <tr>

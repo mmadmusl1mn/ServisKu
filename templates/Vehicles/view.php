@@ -36,11 +36,19 @@ $formatDate = static fn($date) => $date ? $date->format('d M Y') : '—';
     <?php else: ?>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Date</th><th>Service</th><th>Workshop</th><th>Mileage (km)</th><th>Total (RM)</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th><button type="button" class="sk-sort">Date</button></th>
+                        <th><button type="button" class="sk-sort">Service</button></th>
+                        <th><button type="button" class="sk-sort">Workshop</button></th>
+                        <th><button type="button" class="sk-sort">Mileage (km)</button></th>
+                        <th><button type="button" class="sk-sort">Total (RM)</button></th>
+                    </tr>
+                </thead>
                 <tbody>
                 <?php foreach ($vehicle->service_records as $record): ?>
                     <tr>
-                        <td><?= h($formatDate($record->service_date)) ?></td>
+                        <td data-sort="<?= h($record->service_date->format('Y-m-d')) ?>"><?= h($formatDate($record->service_date)) ?></td>
                         <td><?= h($record->service_type->name ?? '—') ?></td>
                         <td><?= h($record->workshop->name ?? '—') ?></td>
                         <td><?= number_format((int)$record->mileage) ?></td>

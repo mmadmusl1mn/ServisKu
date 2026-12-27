@@ -40,12 +40,12 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>Workshop Name</th>
-                    <th>Location</th>
-                    <th>Contact</th>
-                    <th>Authorised</th>
-                    <th class="text-center">Staff</th>
-                    <th class="text-center">Services</th>
+                    <th><?= $this->Paginator->sort('name', 'Workshop Name') ?></th>
+                    <th><?= $this->Paginator->sort('city', 'Location') ?></th>
+                    <th><?= $this->Paginator->sort('phone', 'Contact') ?></th>
+                    <th><?= $this->Paginator->sort('is_authorised', 'Authorised', ['direction' => 'desc']) ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('staff_count', 'Staff', ['direction' => 'desc']) ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('service_count', 'Services', ['direction' => 'desc']) ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

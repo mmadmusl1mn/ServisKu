@@ -49,13 +49,13 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>Make &amp; Model</th>
-                    <th>Variant</th>
-                    <th>Type</th>
-                    <th>Engine CC</th>
-                    <th>Fuel</th>
-                    <th>Transmission</th>
-                    <th class="text-center">Vehicles</th>
+                    <th><?= $this->Paginator->sort('make', 'Make & Model') ?></th>
+                    <th><?= $this->Paginator->sort('variant', 'Variant') ?></th>
+                    <th><?= $this->Paginator->sort('vehicle_type', 'Type') ?></th>
+                    <th><?= $this->Paginator->sort('engine_cc', 'Engine CC') ?></th>
+                    <th><?= $this->Paginator->sort('fuel_type', 'Fuel') ?></th>
+                    <th><?= $this->Paginator->sort('transmission', 'Transmission') ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('vehicle_count', 'Vehicles', ['direction' => 'desc']) ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

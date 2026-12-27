@@ -70,12 +70,12 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>Invoice &amp; Date</th>
-                    <th>Vehicle &amp; Owner</th>
-                    <th>Workshop &amp; Service</th>
-                    <th class="text-center">Parts</th>
-                    <th class="text-end">Total (RM)</th>
-                    <th>Payment / Warranty</th>
+                    <th><?= $this->Paginator->sort('invoice_no', 'Invoice') ?> &amp; <?= $this->Paginator->sort('service_date', 'Date', ['direction' => 'desc']) ?></th>
+                    <th><?= $this->Paginator->sort('Vehicles.plate', 'Vehicle') ?> &amp; <?= $this->Paginator->sort('Owners.name', 'Owner') ?></th>
+                    <th><?= $this->Paginator->sort('Workshops.name', 'Workshop') ?> &amp; <?= $this->Paginator->sort('ServiceTypes.name', 'Service') ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('part_count', 'Parts', ['direction' => 'desc']) ?></th>
+                    <th class="text-end"><?= $this->Paginator->sort('total_cost', 'Total (RM)', ['direction' => 'desc']) ?></th>
+                    <th><?= $this->Paginator->sort('payment_method', 'Payment') ?> / <?= $this->Paginator->sort('under_warranty', 'Warranty', ['direction' => 'desc']) ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
