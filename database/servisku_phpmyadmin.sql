@@ -56,6 +56,7 @@ CREATE TABLE `users` (
   `phone` VARCHAR(20) DEFAULT NULL,
   `password` VARCHAR(255) NOT NULL,
   `role` ENUM('owner','workshop','admin') NOT NULL DEFAULT 'owner',
+  `is_owner` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Staff who is also a vehicle owner',
   `remember_token` VARCHAR(100) DEFAULT NULL,
   `created_at` TIMESTAMP NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NULL DEFAULT NULL,
@@ -239,15 +240,15 @@ VALUES
 
 -- 2. Users (All passwords = 'password123' hashed with bcrypt for CakePHP 5 Auth)
 INSERT INTO `users`
-  (`id`, `workshop_id`, `name`, `email`, `phone`, `password`, `role`, `remember_token`, `created_at`, `updated_at`)
+  (`id`, `workshop_id`, `name`, `email`, `phone`, `password`, `role`, `is_owner`, `remember_token`, `created_at`, `updated_at`)
 VALUES
-  (1, NULL, 'Muhammadia Bin Muslimin',            '2023674252@student.uitm.edu.my', '013-870 0610', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    NULL, NOW(), NOW()),
-  (2, NULL, 'System Administrator',               'admin@servisku.my',              '012-888 0001', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'admin',    NULL, NOW(), NOW()),
-  (3, 1,    'Faizal Rosli',                       'faizal@servisku.my',             '013-555 1020', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'workshop', NULL, NOW(), NOW()),
-  (4, 2,    'Hafizuddin Kamarul',                 'hafiz@servisku.my',              '017-443 9921', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'workshop', NULL, NOW(), NOW()),
-  (5, NULL, 'Adila Humaira Bt Ahmad Hawardy',     '2023672986@student.uitm.edu.my', '019-223 3445', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    NULL, NOW(), NOW()),
-  (6, NULL, 'Moh Yassir Bin Bensaudi',            '2023652378@student.uitm.edu.my', '016-334 4556', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    NULL, NOW(), NOW()),
-  (7, NULL, 'Muhammad Syahkir Bin Mohamad Rosdi', '2023870286@student.uitm.edu.my', '012-345 6789', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    NULL, NOW(), NOW());
+  (1, NULL, 'Muhammadia Bin Muslimin',            '2023674252@student.uitm.edu.my', '013-870 0610', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    0, NULL, NOW(), NOW()),
+  (2, NULL, 'System Administrator',               'admin@servisku.my',              '012-888 0001', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'admin',    0, NULL, NOW(), NOW()),
+  (3, 1,    'Faizal Rosli',                       'faizal@servisku.my',             '013-555 1020', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'workshop', 1, NULL, NOW(), NOW()),
+  (4, 2,    'Hafizuddin Kamarul',                 'hafiz@servisku.my',              '017-443 9921', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'workshop', 0, NULL, NOW(), NOW()),
+  (5, NULL, 'Adila Humaira Bt Ahmad Hawardy',     '2023672986@student.uitm.edu.my', '019-223 3445', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    0, NULL, NOW(), NOW()),
+  (6, NULL, 'Moh Yassir Bin Bensaudi',            '2023652378@student.uitm.edu.my', '016-334 4556', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    0, NULL, NOW(), NOW()),
+  (7, NULL, 'Muhammad Syahkir Bin Mohamad Rosdi', '2023870286@student.uitm.edu.my', '012-345 6789', '$2y$10$k26awYEJr5xElar16EMAxuK9as1MdqdCak7aCv4StJvnMWKoTxtJu', 'owner',    0, NULL, NOW(), NOW());
 
 -- 3. Vehicle Models
 INSERT INTO `vehicle_models`

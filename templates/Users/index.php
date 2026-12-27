@@ -75,6 +75,12 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
                             <span class="badge <?= $u->role === 'admin' ? 'text-bg-danger' : ($u->role === 'workshop' ? 'text-bg-dark' : 'text-bg-primary') ?>">
                                 <?= h(ucfirst($u->role)) ?>
                             </span>
+                            <?php if ($u->role !== 'workshop' && $u->workshop_id !== null): ?>
+                                <span class="badge text-bg-dark" title="Also works at a workshop">+ Workshop</span>
+                            <?php endif; ?>
+                            <?php if ($u->role !== 'owner' && $u->is_owner): ?>
+                                <span class="badge text-bg-primary" title="Also a vehicle owner">+ Owner</span>
+                            <?php endif; ?>
                         </td>
                         <td class="small text-muted"><?= h($u->workshop?->name ?? '—') ?></td>
                         <td class="text-center"><span class="badge text-bg-light border tabular-nums"><?= (int) ($vehicleCounts[$u->id] ?? 0) ?></span></td>

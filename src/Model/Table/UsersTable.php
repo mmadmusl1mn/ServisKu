@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -76,9 +77,26 @@ class UsersTable extends Table
             ->notEmptyString('role');
 
         $validator->allowEmptyString('workshop_id');
+        $validator->boolean('is_owner')->allowEmptyString('is_owner');
         $validator->scalar('phone')->maxLength('phone', 20)->allowEmptyString('phone');
 
         return $validator;
+    }
+
+    /**
+     * Find everyone who can own a vehicle: owners, plus staff and admins who are also an owner.
+     *
+     * @param \Cake\ORM\Query\SelectQuery $query The query to narrow.
+     * @return \Cake\ORM\Query\SelectQuery
+     */
+    public function findVehicleOwners(SelectQuery $query): SelectQuery
+    {
+        return $query->where([
+            'OR' => [
+                $this->aliasField('role') => 'owner',
+                $this->aliasField('is_owner') => true,
+            ],
+        ]);
     }
 
     /**

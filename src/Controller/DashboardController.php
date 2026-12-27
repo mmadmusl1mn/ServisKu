@@ -41,7 +41,7 @@ class DashboardController extends AppController
         $totalVehicles = (clone $vehicleQuery)->count();
         $totalOwners = $user->isOwner()
             ? 1
-            : $this->fetchTable('Users')->find()->where(['role' => 'owner'])->count();
+            : $this->fetchTable('Users')->find('vehicleOwners')->count();
         $openRemindersCount = (clone $reminderQuery)->where(['Reminders.status' => 'open'])->count();
         $overdueRemindersCount = (clone $reminderQuery)->find('overdue')->count();
 

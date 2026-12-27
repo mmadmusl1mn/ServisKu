@@ -32,6 +32,8 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
             </div>
         </a>
 
+        <?= $this->element('view_switch') ?>
+
         <nav class="sidebar-nav">
             <div class="nav-label">Overview</div>
             <a href="<?= $this->Url->build(['controller' => 'Dashboard', 'action' => 'index']) ?>"
@@ -122,7 +124,7 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
                     <div class="dropdown">
                         <button class="btn sk-btn-tonal btn-sm dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="badge <?= $authUser->isAdmin() ? 'text-bg-danger' : ($authUser->isWorkshop() ? 'text-bg-dark' : 'text-bg-primary') ?>">
-                                <?= h(ucfirst($authUser->role)) ?>
+                                <?= h(ucfirst($authUser->currentView())) ?><?= $authUser->switchViews() ? ' view' : '' ?>
                             </span>
                             <span class="d-none d-sm-inline"><?= h($authUser->name) ?></span>
                         </button>

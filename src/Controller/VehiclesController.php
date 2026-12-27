@@ -112,7 +112,7 @@ class VehiclesController extends AppController
         $owners = [];
         if (!$user->isOwner()) {
             $owners = $this->Vehicles->Owners->find('list', keyField: 'id', valueField: 'name')
-                ->where(['role' => 'owner'])->orderBy(['name' => 'ASC'])->toArray();
+                ->find('vehicleOwners')->orderBy(['name' => 'ASC'])->toArray();
         }
         $models = $this->Vehicles->VehicleModels->find('list', keyField: 'id', valueField: 'full_name')
             ->orderBy(['make' => 'ASC', 'model' => 'ASC'])->toArray();

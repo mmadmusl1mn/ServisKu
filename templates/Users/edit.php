@@ -31,13 +31,21 @@ $errors = $user->getErrors();
                     </select>
                 </div>
                 <div class="col-md-6" id="workshop_field_wrap">
-                    <label for="workshop_id" class="form-label">Assigned Workshop (Staff only)</label>
+                    <label for="workshop_id" class="form-label">Assigned Workshop <span class="text-muted">(required for staff)</span></label>
                     <select id="workshop_id" name="workshop_id" class="form-select">
-                        <option value="">-- None (Owner / Admin) --</option>
+                        <option value="">-- None --</option>
                         <?php foreach ($workshops as $wid => $wname): ?>
                             <option value="<?= (int) $wid ?>" <?= (string) $user->workshop_id === (string) $wid ? 'selected' : '' ?>><?= h($wname) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="form-text">Owners and admins: choose one to activate Workshop view.</div>
+                </div>
+                <div class="col-12" id="owner_field_wrap">
+                    <div class="form-check">
+                        <input type="checkbox" id="is_owner" name="is_owner" value="1" class="form-check-input" <?= $user->is_owner ? 'checked' : '' ?>>
+                        <label for="is_owner" class="form-check-label">Also a vehicle owner</label>
+                        <div class="form-text">Activates Owner view, to register and follow their own vehicles.</div>
+                    </div>
                 </div>
             </div>
             <div class="mt-4 pt-3 border-top d-flex gap-2">
@@ -52,13 +60,16 @@ $errors = $user->getErrors();
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const roleSel = document.getElementById('role_select');
-    const wrap = document.getElementById('workshop_field_wrap');
     const wsSel = document.getElementById('workshop_id');
+    const ownerWrap = document.getElementById('owner_field_wrap');
+    const ownerBox = document.getElementById('is_owner');
+    // Staff need a workshop. Owners do not need the tick, because they already have Owner view.
     const sync = () => {
-        const isWs = roleSel.value === 'workshop';
-        wrap.style.opacity = isWs ? '1' : '0.5';
-        wsSel.disabled = !isWs;
-        if (!isWs) wsSel.value = '';
+        const isStaff = roleSel.value === 'workshop';
+        wsSel.required = isStaff;
+        const isOwner = roleSel.value === 'owner';
+        ownerWrap.hidden = isOwner;
+        ownerBox.disabled = isOwner;
     };
     roleSel?.addEventListener('change', sync);
     sync();
