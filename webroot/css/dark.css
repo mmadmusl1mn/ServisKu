@@ -1,0 +1,250 @@
+/* ==========================================================================
+   ServisKu — Dark Mode
+   Loaded after servisku.css. Most of the app uses the --sk-* variables, so
+   giving them night colours changes every page. theme.js turns it on by
+   setting data-bs-theme="dark" on <html>.
+   ========================================================================== */
+
+/* ==========================================================================
+   Dark Mode Switch (shown in both themes)
+   ========================================================================== */
+.sk-theme-toggle {
+    width: 64px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sk-radius-pill);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: none;
+    box-shadow: 0 0 0 1px var(--sk-border-strong);
+    cursor: pointer;
+}
+
+.sk-theme-toggle:focus-visible {
+    outline: 3px solid var(--sk-accent);
+    outline-offset: 3px;
+}
+
+.sk-theme-toggle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.sk-theme-toggle svg * {
+    transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.4s ease, fill 0.4s ease;
+}
+
+.tt-sky { fill: #bfe0ff; }
+.tt-road { fill: #8a94a3; }
+.tt-sun { fill: #ffb01f; }
+.tt-moon { fill: #f3efd9; opacity: 0; transform: translateY(12px); }
+.tt-stars { fill: #ffffff; opacity: 0; }
+.tt-body { fill: #0071e3; }
+.tt-window { fill: #e6f2ff; }
+.tt-wheel { fill: #1d1d1f; }
+.tt-beam { fill: #ffe9a3; opacity: 0; }
+
+/* Night: the sun sets, the car drives forward and its headlights turn on. */
+[data-bs-theme="dark"] .tt-sky { fill: #14233f; }
+[data-bs-theme="dark"] .tt-road { fill: #2c3850; }
+[data-bs-theme="dark"] .tt-sun { transform: translateY(24px); opacity: 0; }
+[data-bs-theme="dark"] .tt-moon { transform: none; opacity: 1; }
+[data-bs-theme="dark"] .tt-stars { opacity: 0.9; }
+[data-bs-theme="dark"] .tt-car { transform: translateX(12px); }
+[data-bs-theme="dark"] .tt-body { fill: #4da3ff; }
+[data-bs-theme="dark"] .tt-beam { opacity: 0.75; }
+
+/* Fixed corner position on the login, register and error pages */
+.sk-theme-corner {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 2;
+}
+
+/* ==========================================================================
+   Changing Theme: a circle opens from the switch (position set in theme.js)
+   ========================================================================== */
+@keyframes skReveal {
+    from { clip-path: circle(0 at var(--sk-reveal-x) var(--sk-reveal-y)); }
+    to { clip-path: circle(var(--sk-reveal-r) at var(--sk-reveal-x) var(--sk-reveal-y)); }
+}
+
+.sk-theme-switching::view-transition-old(root) {
+    animation: none;
+}
+
+.sk-theme-switching::view-transition-new(root) {
+    animation: skReveal 0.65s cubic-bezier(0.4, 0, 0.2, 1) both;
+    mix-blend-mode: normal;
+}
+
+/* Everything except the little car changes at once, so the circle has a clean edge. */
+.sk-theme-switching *:not(.sk-theme-toggle *) {
+    transition: none !important;
+}
+
+/* ==========================================================================
+   Night Colours. "screen" only, so printed pages stay black on white.
+   ========================================================================== */
+@media screen {
+    [data-bs-theme="dark"] {
+        color-scheme: dark;
+
+        /* Surfaces: the closer to the user, the lighter */
+        --sk-bg-primary: #0b1019;
+        --sk-bg-secondary: #141b28;
+        --sk-bg-tertiary: #192131;
+        --sk-bg-subtle: #232d40;
+        --sk-bg-hover: rgba(255, 255, 255, 0.06);
+        --sk-glass-bg: rgba(11, 16, 25, 0.78);
+        --sk-sidebar-bg: rgba(15, 21, 32, 0.92);
+        --sk-popup-bg: rgba(28, 37, 54, 0.97);
+
+        /* Text */
+        --sk-text-primary: #eef2f9;
+        --sk-text-secondary: #aab5c8;
+        --sk-text-tertiary: #8e9ab0;
+
+        /* Accent: brighter for text, --sk-accent-solid sits behind white text */
+        --sk-accent: #62adff;
+        --sk-accent-hover: #8cc3ff;
+        --sk-accent-active: #3d97fb;
+        --sk-accent-solid: #0b6bd3;
+        --sk-accent-soft: rgba(77, 163, 255, 0.16);
+        --sk-accent-ring: rgba(77, 163, 255, 0.30);
+
+        /* States */
+        --sk-success: #4fd98a;
+        --sk-success-soft: rgba(79, 217, 138, 0.15);
+        --sk-warning: #ffb84d;
+        --sk-warning-soft: rgba(255, 184, 77, 0.15);
+        --sk-danger: #ff8a84;
+        --sk-danger-soft: rgba(255, 107, 100, 0.16);
+        --sk-info: #62adff;
+        --sk-info-soft: rgba(77, 163, 255, 0.16);
+
+        /* Lines and shadows */
+        --sk-border: rgba(163, 187, 224, 0.13);
+        --sk-border-strong: rgba(163, 187, 224, 0.24);
+        --sk-border-subtle: rgba(163, 187, 224, 0.09);
+        --sk-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+        --sk-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.40);
+        --sk-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+
+        /* Dashboard charts */
+        --sk-chart-1: #4da3ff;
+        --sk-chart-5: #dbe4f2;
+        --sk-chart-grid: rgba(163, 187, 224, 0.10);
+
+        /* Bootstrap text colours, used by .text-danger and similar */
+        --bs-primary-rgb: 98, 173, 255;
+        --bs-danger-rgb: 255, 138, 132;
+        --bs-success-rgb: 79, 217, 138;
+        --bs-warning-rgb: 255, 184, 77;
+    }
+
+    /* ---- Places where servisku.css uses a fixed light colour ---- */
+    [data-bs-theme="dark"] .sidebar-footer {
+        background: rgba(255, 255, 255, 0.025);
+    }
+
+    [data-bs-theme="dark"] .dropdown-menu,
+    [data-bs-theme="dark"] .modal-content {
+        background: var(--sk-popup-bg);
+    }
+
+    [data-bs-theme="dark"] .brand-icon,
+    [data-bs-theme="dark"] .login-logo {
+        background: linear-gradient(145deg, #1172dc 0%, #0a4ea3 100%);
+    }
+
+    [data-bs-theme="dark"] .btn-primary,
+    [data-bs-theme="dark"] .pagination .active > .page-link,
+    [data-bs-theme="dark"] .form-check-input:checked {
+        background-color: var(--sk-accent-solid);
+        border-color: var(--sk-accent-solid);
+    }
+
+    [data-bs-theme="dark"] .btn-primary:hover,
+    [data-bs-theme="dark"] .btn-primary:focus-visible {
+        background-color: #1b7be4;
+        border-color: #1b7be4;
+        box-shadow: 0 0 22px rgba(77, 163, 255, 0.40);
+    }
+
+    [data-bs-theme="dark"] .btn-dark,
+    [data-bs-theme="dark"] .btn-dark:hover,
+    [data-bs-theme="dark"] .btn-dark:focus-visible {
+        background-color: #eef2f9;
+        border-color: #eef2f9;
+        color: #0b1019;
+    }
+
+    [data-bs-theme="dark"] .btn-danger {
+        background-color: #d3212c;
+        border-color: #d3212c;
+    }
+
+    [data-bs-theme="dark"] .btn-success {
+        background-color: #1d8348;
+        border-color: #1d8348;
+    }
+
+    [data-bs-theme="dark"] .btn-secondary:hover,
+    [data-bs-theme="dark"] .btn-light:hover,
+    [data-bs-theme="dark"] .sk-btn-tonal:hover {
+        background-color: #303c53;
+    }
+
+    /* Number plates stay black and white like real ones, with a visible edge */
+    [data-bs-theme="dark"] .plate-badge {
+        background: #04070c;
+        border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    /* ---- Night lights: like the lamps on a car's instrument panel ---- */
+    [data-bs-theme="dark"] .kpi-icon,
+    [data-bs-theme="dark"] .sidebar-nav .nav-link.active i {
+        filter: drop-shadow(0 0 7px currentColor);
+    }
+
+    /* Headlights shining in from the bottom corners of the login page */
+    [data-bs-theme="dark"] .login-wrapper {
+        position: relative;
+        overflow: hidden;
+        background: var(--sk-bg-primary);
+    }
+
+    [data-bs-theme="dark"] .login-wrapper::before,
+    [data-bs-theme="dark"] .login-wrapper::after {
+        content: '';
+        position: absolute;
+        bottom: -8%;
+        width: 75%;
+        height: 115%;
+        filter: blur(14px);
+        pointer-events: none;
+    }
+
+    [data-bs-theme="dark"] .login-wrapper::before {
+        left: 0;
+        background: conic-gradient(from 32deg at 0% 100%, transparent, rgba(190, 220, 255, 0.24) 14deg, transparent 30deg);
+        -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 5%, transparent 85%);
+        mask-image: radial-gradient(circle at 0% 100%, #000 5%, transparent 85%);
+    }
+
+    [data-bs-theme="dark"] .login-wrapper::after {
+        right: 0;
+        background: conic-gradient(from -62deg at 100% 100%, transparent, rgba(190, 220, 255, 0.24) 14deg, transparent 30deg);
+        -webkit-mask-image: radial-gradient(circle at 100% 100%, #000 5%, transparent 85%);
+        mask-image: radial-gradient(circle at 100% 100%, #000 5%, transparent 85%);
+    }
+
+    [data-bs-theme="dark"] .login-card {
+        position: relative;
+        z-index: 1;
+    }
+}

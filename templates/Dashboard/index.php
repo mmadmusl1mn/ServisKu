@@ -215,19 +215,25 @@ $this->assign('page_title', 'Dashboard');
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif';
-    Chart.defaults.color = '#6e6e73';
+
+    // Read the chart colours from the CSS variables, so the charts follow light and dark mode.
+    const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const categoryColors = () => [css('--sk-chart-1'), '#34c759', '#ff9f0a', '#af52de', css('--sk-chart-5')];
+    Chart.defaults.color = css('--sk-text-secondary');
+    let revenueChart = null;
+    let categoryChart = null;
 
     const revCtx = document.getElementById('revenueChart');
     if (revCtx) {
-        new Chart(revCtx, {
+        revenueChart = new Chart(revCtx, {
             type: 'bar',
             data: {
                 labels: <?= json_encode($monthLabels) ?>,
                 datasets: [{
                     label: 'Total Cost (RM)',
                     data: <?= json_encode($monthTotals) ?>,
-                    backgroundColor: '#0071e3',
-                    hoverBackgroundColor: '#0077ed',
+                    backgroundColor: css('--sk-chart-1'),
+                    hoverBackgroundColor: css('--sk-accent-hover'),
                     borderRadius: 8,
                     borderSkipped: false,
                     maxBarThickness: 38
@@ -248,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     x: { grid: { display: false }, border: { display: false } },
                     y: {
                         beginAtZero: true,
-                        grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                        grid: { color: css('--sk-chart-grid') },
                         border: { display: false }
                     }
                 }
@@ -258,15 +264,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const catCtx = document.getElementById('categoryChart');
     if (catCtx) {
-        new Chart(catCtx, {
+        categoryChart = new Chart(catCtx, {
             type: 'doughnut',
             data: {
                 labels: <?= json_encode($categoryLabels) ?>,
                 datasets: [{
                     data: <?= json_encode($categoryCounts) ?>,
-                    backgroundColor: ['#0071e3', '#34c759', '#ff9f0a', '#af52de', '#1d1d1f'],
+                    backgroundColor: categoryColors(),
                     borderWidth: 2,
-                    borderColor: '#ffffff',
+                    borderColor: css('--sk-bg-secondary'),
                     hoverOffset: 6
                 }]
             },
@@ -287,6 +293,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // Recolour the charts when the dark mode switch is used (event sent by theme.js).
+    document.addEventListener('sk:theme', () => {
+        const text = css('--sk-text-secondary');
+        if (revenueChart) {
+            const bars = revenueChart.data.datasets[0];
+            bars.backgroundColor = css('--sk-chart-1');
+            bars.hoverBackgroundColor = css('--sk-accent-hover');
+            revenueChart.options.color = text;
+            revenueChart.options.scales.x.ticks.color = text;
+            revenueChart.options.scales.y.ticks.color = text;
+            revenueChart.options.scales.y.grid.color = css('--sk-chart-grid');
+            revenueChart.update();
+        }
+        if (categoryChart) {
+            const slices = categoryChart.data.datasets[0];
+            slices.backgroundColor = categoryColors();
+            slices.borderColor = css('--sk-bg-secondary');
+            categoryChart.options.plugins.legend.labels.color = text;
+            categoryChart.update();
+        }
+    });
 });
 </script>
 <?php $this->end(); ?>
