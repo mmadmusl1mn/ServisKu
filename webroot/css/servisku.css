@@ -66,6 +66,7 @@
 
     /* Layout & Motion */
     --sk-sidebar-w: 264px;
+    --sk-shell-w: 1560px; /* Widest size of the whole app: menu + page */
     --sk-topbar-h: 64px;
     --sk-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     --sk-duration: 0.2s;
@@ -179,6 +180,11 @@ h1, h2, h3, h4, h5, h6,
 .app-shell {
     display: flex;
     min-height: 100vh;
+    /* Keep the menu and page together in the centre on big screens */
+    max-width: var(--sk-shell-w);
+    margin: 0 auto;
+    border: solid var(--sk-border);
+    border-width: 0 1px;
 }
 
 .app-sidebar {
@@ -193,7 +199,8 @@ h1, h2, h3, h4, h5, h6,
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
+    /* The menu is fixed, so it needs the same gap as the centred shell */
+    left: max(0px, calc((100% - var(--sk-shell-w)) / 2));
     z-index: 1040;
     transition: transform 0.28s var(--sk-ease);
 }
