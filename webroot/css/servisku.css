@@ -51,6 +51,11 @@
     --sk-border-strong: rgba(0, 0, 0, 0.14);
     --sk-border-subtle: rgba(0, 0, 0, 0.05);
 
+    /* Dashboard Charts (dark mode versions are in dark.css) */
+    --sk-chart-1: #0071e3;
+    --sk-chart-5: #1d1d1f;
+    --sk-chart-grid: rgba(0, 0, 0, 0.05);
+
     /* Radii */
     --sk-radius-xs: 8px;
     --sk-radius-sm: 10px;

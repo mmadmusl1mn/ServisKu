@@ -17,7 +17,9 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <?= $this->Html->css('servisku') ?>
+    <?= $this->Html->css(['servisku', 'dark']) ?>
+    <?php // In <head> on purpose: sets dark or light before the page is drawn ?>
+    <?= $this->Html->script('theme') ?>
 </head>
 <body>
 <div class="app-shell">
@@ -111,6 +113,7 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
             </div>
             <?php if ($authUser): ?>
                 <div class="d-flex align-items-center gap-2">
+                    <?= $this->element('theme_toggle') ?>
                     <?php if ($authUser->isWorkshop() && $authUser->workshop): ?>
                         <span class="badge text-bg-light border d-none d-md-inline-flex align-items-center gap-1">
                             <i class="bi bi-geo-alt"></i><?= h($authUser->workshop->name) ?>
