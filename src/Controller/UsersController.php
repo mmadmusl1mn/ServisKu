@@ -192,8 +192,7 @@ class UsersController extends AppController
         $role = $this->queryText('role');
 
         $query = $this->Users->find()
-            ->contain(['Workshops'])
-            ->orderBy(['Users.role' => 'ASC', 'Users.name' => 'ASC']);
+            ->contain(['Workshops']);
 
         if ($search !== '') {
             $query->where([
@@ -209,7 +208,27 @@ class UsersController extends AppController
             $query->where(['Users.role' => $role]);
         }
 
-        $users = $this->paginate($query, ['limit' => 12]);
+        // Let the database count these too, so the count columns can be sorted.
+        $query->selectAlso([
+            'vehicle_count' => $this->fetchTable('Vehicles')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['Vehicles.user_id = Users.id']),
+        ]);
+
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $users = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['Users.role' => 'ASC', 'Users.name' => 'ASC'],
+            'sortableFields' => [
+                'name',
+                'email',
+                'phone',
+                'role',
+                'Workshops.name',
+                'vehicle_count',
+            ],
+        ]);
         $vehicleCounts = $this->countRowsBy('Vehicles', 'user_id');
 
         $this->set(compact('users', 'vehicleCounts', 'search', 'role'));

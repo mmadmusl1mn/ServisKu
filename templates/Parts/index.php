@@ -34,10 +34,10 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>Part No.</th>
-                    <th>Part Name</th>
-                    <th class="text-end">Unit Price (RM)</th>
-                    <th class="text-center">Invoices Used</th>
+                    <th><?= $this->Paginator->sort('part_no', 'Part No.') ?></th>
+                    <th><?= $this->Paginator->sort('name', 'Part Name') ?></th>
+                    <th class="text-end"><?= $this->Paginator->sort('unit_price', 'Unit Price (RM)') ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('used_count', 'Invoices Used', ['direction' => 'desc']) ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

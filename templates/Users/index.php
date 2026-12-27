@@ -45,11 +45,11 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
         <table class="table table-hover mb-0">
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Email &amp; Phone</th>
-                    <th>Role</th>
-                    <th>Assigned Workshop</th>
-                    <th class="text-center">Vehicles</th>
+                    <th><?= $this->Paginator->sort('name', 'Name') ?></th>
+                    <th><?= $this->Paginator->sort('email', 'Email') ?> &amp; <?= $this->Paginator->sort('phone', 'Phone') ?></th>
+                    <th><?= $this->Paginator->sort('role', 'Role') ?></th>
+                    <th><?= $this->Paginator->sort('Workshops.name', 'Assigned Workshop') ?></th>
+                    <th class="text-center"><?= $this->Paginator->sort('vehicle_count', 'Vehicles', ['direction' => 'desc']) ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

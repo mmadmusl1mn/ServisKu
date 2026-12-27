@@ -43,11 +43,11 @@ $this->assign('page_title', 'Reminders');
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th>Title</th>
-                    <th>Vehicle</th>
-                    <th>Due Date</th>
-                    <th class="text-end">Due Mileage (km)</th>
-                    <th>Status</th>
+                    <th><?= $this->Paginator->sort('title', 'Title') ?></th>
+                    <th><?= $this->Paginator->sort('Vehicles.plate', 'Vehicle') ?></th>
+                    <th><?= $this->Paginator->sort('due_date', 'Due Date') ?></th>
+                    <th class="text-end"><?= $this->Paginator->sort('due_mileage', 'Due Mileage (km)') ?></th>
+                    <th><?= $this->Paginator->sort('status', 'Status') ?></th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

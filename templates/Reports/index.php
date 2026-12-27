@@ -62,7 +62,17 @@ $this->assign('page_title', 'Reports');
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead>
-                <tr><th>Date</th><th>Invoice</th><th>Vehicle</th><th>Workshop</th><th>Service</th><th class="text-end">Total (RM)</th></tr>
+                <tr>
+                    <?php foreach (['date' => 'Date', 'invoice' => 'Invoice', 'vehicle' => 'Vehicle', 'workshop' => 'Workshop', 'service' => 'Service', 'total' => 'Total (RM)'] as $column => $label): ?>
+                        <?php
+                        // Click a title to sort by it. Click it again to turn the order around.
+                        $isSorted = $filters['sort'] === $column;
+                        $next = $isSorted && $filters['direction'] === 'asc' ? 'desc' : 'asc';
+                        $url = $this->Url->build(['action' => 'index', '?' => ['sort' => $column, 'direction' => $next] + $filters]);
+                        ?>
+                        <th class="<?= $column === 'total' ? 'text-end' : '' ?>"><a href="<?= $url ?>" class="<?= $isSorted ? h($filters['direction']) : '' ?>"><?= h($label) ?></a></th>
+                    <?php endforeach; ?>
+                </tr>
             </thead>
             <tbody>
             <?php foreach ($records as $record): ?>

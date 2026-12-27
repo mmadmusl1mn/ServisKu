@@ -35,7 +35,7 @@ class PartsController extends AppController
         $search = $this->queryText('q');
         $minPrice = $this->queryText('min_price');
         $maxPrice = $this->queryText('max_price');
-        $query = $this->Parts->find()->orderBy(['name' => 'ASC']);
+        $query = $this->Parts->find();
 
         if ($search !== '') {
             $query->where([
@@ -54,7 +54,25 @@ class PartsController extends AppController
             $query->where(['unit_price <=' => $maxPrice]);
         }
 
-        $parts = $this->paginate($query, ['limit' => 12]);
+        // Let the database count these too, so the count columns can be sorted.
+        $query->selectAlso([
+            'used_count' => $this->fetchTable('ServiceRecordParts')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['ServiceRecordParts.part_id = Parts.id']),
+        ]);
+
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $parts = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['Parts.name' => 'ASC'],
+            'sortableFields' => [
+                'part_no',
+                'name',
+                'unit_price',
+                'used_count',
+            ],
+        ]);
 
         $usageCounts = $this->countRowsBy('ServiceRecordParts', 'part_id');
 

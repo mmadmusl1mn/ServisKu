@@ -30,7 +30,7 @@ class WorkshopsController extends AppController
         $search = trim((string)$this->request->getQuery('q', ''));
         $authorised = trim((string)$this->request->getQuery('is_authorised', ''));
 
-        $query = $this->Workshops->find()->orderBy(['name' => 'ASC']);
+        $query = $this->Workshops->find();
 
         if ($search !== '') {
             $query->where([
@@ -46,7 +46,30 @@ class WorkshopsController extends AppController
             $query->where(['is_authorised' => $authorised === '1']);
         }
 
-        $workshops = $this->paginate($query, ['limit' => 12]);
+        // Let the database count these too, so the count columns can be sorted.
+        $query->selectAlso([
+            'staff_count' => $this->fetchTable('Users')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['Users.workshop_id = Workshops.id']),
+            'service_count' => $this->fetchTable('ServiceRecords')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['ServiceRecords.workshop_id = Workshops.id']),
+        ]);
+
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $workshops = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['Workshops.name' => 'ASC'],
+            'sortableFields' => [
+                'name',
+                'city',
+                'phone',
+                'is_authorised',
+                'staff_count',
+                'service_count',
+            ],
+        ]);
 
         $staffCounts = [];
         foreach (

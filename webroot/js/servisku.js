@@ -18,6 +18,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeSidebar();
     });
 
+    // Sort short tables that have no page numbers (Dashboard, vehicle details).
+    // List pages are sorted by the database instead, because they have more than one page.
+    const sortValue = (row, column) => {
+        const cell = row.cells[column];
+        // data-sort holds the real value when the text cannot be sorted, for example a date.
+        return (cell?.dataset.sort ?? cell?.textContent ?? '').trim().replaceAll(',', '');
+    };
+
+    document.querySelectorAll('.sk-sort').forEach((button) => {
+        button.addEventListener('click', () => {
+            const table = button.closest('table');
+            const column = button.closest('th').cellIndex;
+            const direction = button.classList.contains('asc') ? 'desc' : 'asc';
+
+            table.querySelectorAll('.sk-sort').forEach((other) => other.classList.remove('asc', 'desc'));
+            button.classList.add(direction);
+
+            // numeric: true puts 900 before 1200.
+            const rows = [...table.tBodies[0].rows].sort((a, b) => (
+                sortValue(a, column).localeCompare(sortValue(b, column), undefined, { numeric: true })
+            ));
+            if (direction === 'desc') rows.reverse();
+            table.tBodies[0].append(...rows);
+        });
+    });
+
     // Apple-Style Confirmation Modal for form[data-confirm]
     const confirmModalEl = document.getElementById('skConfirmModal');
     const confirmMsgEl = document.getElementById('skConfirmModalMessage');

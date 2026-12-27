@@ -11,6 +11,18 @@ use Cake\Http\Response;
 class ReportsController extends AppController
 {
     /**
+     * Columns the user may sort by: name in the address => column in the database.
+     */
+    private const SORT_COLUMNS = [
+        'date' => 'ServiceRecords.service_date',
+        'invoice' => 'ServiceRecords.invoice_no',
+        'vehicle' => 'Vehicles.plate',
+        'workshop' => 'Workshops.name',
+        'service' => 'ServiceTypes.name',
+        'total' => 'ServiceRecords.total_cost',
+    ];
+
+    /**
      * Show the service cards that match the filters.
      *
      * @return void
@@ -44,7 +56,9 @@ class ReportsController extends AppController
     }
 
     /**
-     * Read the filters from the address. A wrong date is treated as empty.
+     * Read the filters and the sorting from the address. A wrong date is treated as empty.
+     *
+     * Without a valid column, the newest service card comes first.
      *
      * @return array<string, string>
      */
@@ -52,11 +66,15 @@ class ReportsController extends AppController
     {
         $dateFrom = $this->queryText('date_from');
         $dateTo = $this->queryText('date_to');
+        $sort = $this->queryText('sort');
+        $validSort = isset(self::SORT_COLUMNS[$sort]);
 
         return [
             'date_from' => strtotime($dateFrom) === false ? '' : $dateFrom,
             'date_to' => strtotime($dateTo) === false ? '' : $dateTo,
             'workshop_id' => $this->queryText('workshop_id'),
+            'sort' => $validSort ? $sort : 'date',
+            'direction' => $validSort && $this->queryText('direction') === 'asc' ? 'asc' : 'desc',
         ];
     }
 
@@ -71,7 +89,10 @@ class ReportsController extends AppController
         $user = $this->requireUser();
         $query = $this->fetchTable('ServiceRecords')->find()
             ->contain(['Vehicles', 'Workshops', 'ServiceTypes'])
-            ->orderBy(['ServiceRecords.service_date' => 'DESC', 'ServiceRecords.id' => 'DESC']);
+            ->orderBy([
+                self::SORT_COLUMNS[$filters['sort']] => $filters['direction'],
+                'ServiceRecords.id' => 'DESC',
+            ]);
 
         // Owners see their own cars. Staff see their own workshop. Admins see everything.
         if ($user->isOwner()) {

@@ -35,8 +35,7 @@ class ServiceRecordsController extends AppController
         $warranty = $this->queryText('under_warranty');
 
         $query = $this->ServiceRecords->find()
-            ->contain(['Vehicles.VehicleModels', 'Vehicles.Owners', 'Workshops', 'ServiceTypes'])
-            ->orderBy(['ServiceRecords.service_date' => 'DESC', 'ServiceRecords.id' => 'DESC']);
+            ->contain(['Vehicles.VehicleModels', 'Vehicles.Owners', 'Workshops', 'ServiceTypes']);
 
         // Each role only lists the cards that concern it.
         if ($user->isOwner()) {
@@ -69,7 +68,31 @@ class ServiceRecordsController extends AppController
             $query->where(['ServiceRecords.under_warranty' => $warranty === '1']);
         }
 
-        $serviceRecords = $this->paginate($query, ['limit' => 12]);
+        // Let the database count these too, so the count columns can be sorted.
+        $query->selectAlso([
+            'part_count' => $this->fetchTable('ServiceRecordParts')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['ServiceRecordParts.service_record_id = ServiceRecords.id']),
+        ]);
+
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $serviceRecords = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['ServiceRecords.service_date' => 'DESC', 'ServiceRecords.id' => 'DESC'],
+            'sortableFields' => [
+                'invoice_no',
+                'service_date',
+                'Vehicles.plate',
+                'Owners.name',
+                'Workshops.name',
+                'ServiceTypes.name',
+                'total_cost',
+                'payment_method',
+                'under_warranty',
+                'part_count',
+            ],
+        ]);
         $partCounts = $this->countRowsBy('ServiceRecordParts', 'service_record_id');
         $workshops = $this->ServiceRecords->Workshops->find()->orderBy(['name' => 'ASC'])->all();
         $serviceTypes = $this->ServiceRecords->ServiceTypes->find()->orderBy(['name' => 'ASC'])->all();

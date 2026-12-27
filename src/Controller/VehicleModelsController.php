@@ -32,7 +32,7 @@ class VehicleModelsController extends AppController
         $vehicleType = trim((string)$this->request->getQuery('vehicle_type', ''));
         $fuelType = trim((string)$this->request->getQuery('fuel_type', ''));
 
-        $query = $this->VehicleModels->find()->orderBy(['make' => 'ASC', 'model' => 'ASC']);
+        $query = $this->VehicleModels->find();
 
         if ($search !== '') {
             $query->where([
@@ -50,7 +50,28 @@ class VehicleModelsController extends AppController
             $query->where(['fuel_type' => $fuelType]);
         }
 
-        $vehicleModels = $this->paginate($query, ['limit' => 12]);
+        // Let the database count these too, so the count columns can be sorted.
+        $query->selectAlso([
+            'vehicle_count' => $this->fetchTable('Vehicles')->find()
+                ->select(['total' => 'COUNT(*)'])
+                ->where(['Vehicles.vehicle_model_id = VehicleModels.id']),
+        ]);
+
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $vehicleModels = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['VehicleModels.make' => 'ASC', 'VehicleModels.model' => 'ASC'],
+            'sortableFields' => [
+                'make',
+                'variant',
+                'vehicle_type',
+                'engine_cc',
+                'fuel_type',
+                'transmission',
+                'vehicle_count',
+            ],
+        ]);
 
         $vehicleCounts = [];
         $vTable = $this->fetchTable('Vehicles');

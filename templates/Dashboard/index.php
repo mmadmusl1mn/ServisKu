@@ -129,10 +129,10 @@ $this->assign('page_title', 'Dashboard');
                 <table class="table table-hover mb-0">
                     <thead>
                         <tr>
-                            <th>Invoice</th>
-                            <th>Vehicle</th>
-                            <th>Service Type</th>
-                            <th class="text-end">Total (RM)</th>
+                            <th><button type="button" class="sk-sort">Invoice</button></th>
+                            <th><button type="button" class="sk-sort">Vehicle</button></th>
+                            <th><button type="button" class="sk-sort">Service Type</button></th>
+                            <th class="text-end"><button type="button" class="sk-sort">Total (RM)</button></th>
                         </tr>
                     </thead>
                     <tbody>

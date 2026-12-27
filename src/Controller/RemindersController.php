@@ -25,8 +25,7 @@ class RemindersController extends AppController
     {
         $user = $this->requireUser();
         $query = $this->Reminders->find()
-            ->contain(['Vehicles'])
-            ->orderBy(['Reminders.status' => 'ASC', 'Reminders.due_date' => 'ASC', 'Reminders.id' => 'ASC']);
+            ->contain(['Vehicles']);
 
         $search = $this->queryText('q');
         $filter = $this->queryText('filter');
@@ -48,7 +47,19 @@ class RemindersController extends AppController
             $query->where(['Vehicles.user_id' => $user->id]);
         }
 
-        $reminders = $this->paginate($query, ['limit' => 12]);
+        // The user can sort by clicking a column title. Only the columns listed here are allowed.
+        // "order" is used first when the page opens, and for rows with the same value.
+        $reminders = $this->paginate($query, [
+            'limit' => 12,
+            'order' => ['Reminders.status' => 'ASC', 'Reminders.due_date' => 'ASC', 'Reminders.id' => 'ASC'],
+            'sortableFields' => [
+                'title',
+                'Vehicles.plate',
+                'due_date',
+                'due_mileage',
+                'status',
+            ],
+        ]);
         $this->set(compact('reminders', 'search', 'filter'));
     }
 
