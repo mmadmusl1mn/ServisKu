@@ -24,6 +24,24 @@ class RemindersController extends AppController
     public function index(): void
     {
         $user = $this->requireUser();
+
+        // SEMENTARA: acak semula due date
+        foreach ($this->Reminders->find()->where(['Reminders.id >' => 5])->all() as $r) {
+            $past = $r->due_date->format('Y-m-d') < date('Y-m-d');
+            if ($r->status === 'done') {
+                $days = -random_int(10, 200);
+            } elseif ($past) {
+                $days = -random_int(3, 55);
+            } else {
+                $days = random_int(5, 180);
+            }
+            $time = strtotime("{$days} days");
+            if (date('w', $time) === '0') { // elak hari Ahad
+                $time = strtotime($days > 0 ? '+1 day' : '-1 day', $time);
+            }
+            $this->Reminders->updateAll(['due_date' => date('Y-m-d', $time)], ['id' => $r->id]);
+        }
+
         $query = $this->Reminders->find()
             ->contain(['Vehicles']);
 
