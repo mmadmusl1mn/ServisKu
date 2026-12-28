@@ -160,6 +160,11 @@ class ServiceRecordsController extends AppController
         }
 
         $this->setFormLists($user);
+        $packageParts = [];
+        foreach ($this->fetchTable('ServiceTypeParts')->find()->all() as $line) {
+            $packageParts[$line->service_type_id][] = [(int)$line->part_id, (int)$line->quantity];
+        }
+        $this->set('packageParts', $packageParts);
         $selectedVehicleId = $this->request->getQuery('vehicle_id');
         $suggestedInvoiceNo = $this->nextInvoiceNumber();
         $this->set(compact('serviceRecord', 'selectedVehicleId', 'suggestedInvoiceNo'));
