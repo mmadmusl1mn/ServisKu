@@ -35,7 +35,12 @@ class ReportsController extends AppController
         $summary = $this->summarize($records);
         $workshops = $this->workshopNames();
 
-        $this->set(compact('filters', 'records', 'summary', 'workshops'));
+        // Keep the summary and PDF based on the full filtered result.
+        $size = $this->listSize() ?: max(1, count($records));
+        $pages = max(1, (int)ceil(count($records) / $size));
+        $page = min($pages, max(1, (int)$this->queryText('page')));
+        $records = array_slice($records, ($page - 1) * $size, $size);
+        $this->set(compact('filters', 'records', 'summary', 'workshops', 'page', 'pages', 'size'));
     }
 
     /**

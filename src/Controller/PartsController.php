@@ -63,8 +63,11 @@ class PartsController extends AppController
 
         // The user can sort by clicking a column title. Only the columns listed here are allowed.
         // "order" is used first when the page opens, and for rows with the same value.
+        $pageSize = $this->listSize() ?: max(1, $query->count());
         $parts = $this->paginate($query, [
-            'limit' => 12,
+            'limit' => $pageSize,
+            'maxLimit' => $pageSize,
+            'allowedParameters' => ['sort', 'direction', 'page'],
             'order' => ['Parts.name' => 'ASC'],
             'sortableFields' => [
                 'part_no',

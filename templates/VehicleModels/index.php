@@ -18,6 +18,11 @@ $csrfToken = (string) $this->request->getAttribute('csrfToken');
 <div class="card mb-4">
     <div class="card-body">
         <form method="get" action="<?= $this->Url->build(['action' => 'index']) ?>" class="row g-3 align-items-end">
+        <?php foreach (['per_page', 'sort', 'direction'] as $key): ?>
+            <?php if (is_string($this->getRequest()->getQuery($key))): ?>
+                <input type="hidden" name="<?= $key ?>" value="<?= h($this->getRequest()->getQuery($key)) ?>">
+            <?php endif; ?>
+        <?php endforeach; ?>
             <div class="col-md-5"><label class="form-label">Search</label><input type="text" name="q" class="form-control" value="<?= h($search) ?>" placeholder="Make, model, or variant..."></div>
             <div class="col-md-2">
                 <label class="form-label">Type</label>
