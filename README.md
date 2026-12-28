@@ -64,6 +64,7 @@ The `servisku_db` schema is normalised to Third Normal Form (3NF):
 ```text
 config/          Settings, page addresses (routes.php), Migrations and Seeds
 database/        servisku_phpmyadmin.sql: the 9 tables plus sample data
+                 servisku_data_500.sql: more sample data, 500 records in total
 docs/            ERD and workflows, report draft, screenshots
 src/Controller/  One file per module: what each page does
 src/Model/       Table = rules and relationships, Entity = one row
@@ -84,7 +85,8 @@ You need **Laragon** with **PHP 8.3 or newer**, **MySQL 8** and **Composer**. Th
    composer install
    ```
 3. Open phpMyAdmin, click **Import** and choose `database/servisku_phpmyadmin.sql`. It creates `servisku_db` with sample data. **It deletes any older ServisKu tables first.**
-4. Start the app and open <http://127.0.0.1:8088> in Google Chrome:
+4. Import `database/servisku_data_500.sql` the same way. It adds more sample data, so every situation in the [table below](#accounts-for-each-situation) can be tried. It only adds rows and deletes nothing.
+5. Start the app and open <http://127.0.0.1:8088> in Google Chrome:
    ```powershell
    php bin/cake.php server -H 127.0.0.1 -p 8088
    ```
@@ -116,3 +118,21 @@ Default password for all seeded demo accounts: `password123`
 | **Vehicle Owner** | Moh Yassir Bin Bensaudi | `2023652378@student.uitm.edu.my` | Manage own vehicles, view service history & PDF invoices, track reminders |
 | **Vehicle Owner** | Muhammad Syahkir Bin Mohamad Rosdi | `2023870286@student.uitm.edu.my` | Manage own vehicles, view service history & PDF invoices, track reminders |
 
+### Accounts for each situation
+
+These accounts come from `database/servisku_data_500.sql`. With both files imported, the system has 500 records: 100 users, 120 vehicles, 150 service cards, 50 reminders, and the workshops, vehicle models, service types and parts they use. All people and vehicles in this file are made up. The password is also `password123`.
+
+| Try this | Log in as | What to look for |
+| :--- | :--- | :--- |
+| Admin only | `aminah.admin@servisku.my` | Sees everything. The Workshop and Owner buttons are grey |
+| Admin who also works at a workshop | `boonhuat.admin@servisku.my` | Can switch between Admin and Workshop view |
+| Admin who also owns a car | `shahrul.admin@servisku.my` | Can switch between Admin and Owner view |
+| Admin with all three views | `thivya.admin@servisku.my` | Can switch between Admin, Workshop and Owner view |
+| Workshop staff who also owns a car | `zixuan@servisku.my` | Workshop view shows only the Johor Bahru workshop's service cards |
+| Workshop staff only | `nurulain@servisku.my` | Can edit only the service cards of the Klang workshop |
+| New staff without a workshop | `syafiqah@servisku.my` | No service cards until an admin assigns a workshop |
+| Owner who also helps at a workshop | `zulkifli.noor@example.com` | Can switch between Workshop and Owner view |
+| Owner with a long service history | `razak.harun@example.com` | 3 vehicles, regular services, an overdue reminder and invoices to export as PDF |
+| Owner with many vehicles | `mohd.asri.deraman@example.com` | 5 vehicles and 10 service cards |
+| Owner with brand new cars | `yeeteng.chong@example.com` | 2 vehicles with no service cards yet |
+| Owner with no vehicle | `koh.yi.ling@example.com` | Empty lists, ready to register a first vehicle |
