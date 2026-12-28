@@ -77,6 +77,7 @@ $this->assign('page_title', 'Reports');
                         ?>
                         <th class="<?= $column === 'total' ? 'text-end' : '' ?>"><a href="<?= $url ?>" class="<?= $isSorted ? h($filters['direction']) : '' ?>"><?= h($label) ?></a></th>
                     <?php endforeach; ?>
+                    <th scope="col" class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -88,10 +89,20 @@ $this->assign('page_title', 'Reports');
                     <td><?= h($record->workshop->name ?? '—') ?></td>
                     <td><?= h($record->service_type->name ?? '—') ?></td>
                     <td class="text-end"><?= number_format((float)$record->total_cost, 2) ?></td>
+                    <td class="text-end">
+                        <?= $this->Html->link(
+                            'View Details',
+                            ['controller' => 'ServiceRecords', 'action' => 'view', $record->id],
+                            [
+                                'class' => 'btn btn-sm btn-outline-primary text-nowrap',
+                                'aria-label' => 'View details for service record ' . $record->id,
+                            ],
+                        ) ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             <?php if ($records === []): ?>
-                <tr><td colspan="6" class="text-center py-4">No service cards found.</td></tr>
+                <tr><td colspan="7" class="text-center py-4">No service cards found.</td></tr>
             <?php endif; ?>
             </tbody>
         </table>
