@@ -205,4 +205,20 @@ class AppController extends Controller
             ->withHeader('Content-Disposition', $disposition . '; filename="' . $filename . '"')
             ->withStringBody((string)$dompdf->output());
     }
+
+    /**
+     * Read the list size. Zero means all matching records.
+     *
+     * @return int
+     */
+    protected function listSize(): int
+    {
+        $size = $this->queryText('per_page');
+
+        return match ($size) {
+            'all' => 0,
+            '25', '50', '100' => (int)$size,
+            default => 10,
+        };
+    }
 }

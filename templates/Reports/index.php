@@ -19,6 +19,11 @@ $this->assign('page_title', 'Reports');
 
 <div class="card mb-4">
     <form method="get" action="<?= $this->Url->build(['action' => 'index']) ?>" class="card-body row g-3 align-items-end">
+        <?php foreach (['per_page', 'sort', 'direction'] as $key): ?>
+            <?php if (is_string($this->getRequest()->getQuery($key))): ?>
+                <input type="hidden" name="<?= $key ?>" value="<?= h($this->getRequest()->getQuery($key)) ?>">
+            <?php endif; ?>
+        <?php endforeach; ?>
         <div class="col-md-3">
             <label for="date_from" class="form-label">Date from</label>
             <input id="date_from" type="date" name="date_from" class="form-control" value="<?= h($filters['date_from']) ?>">
@@ -68,7 +73,7 @@ $this->assign('page_title', 'Reports');
                         // Click a title to sort by it. Click it again to turn the order around.
                         $isSorted = $filters['sort'] === $column;
                         $next = $isSorted && $filters['direction'] === 'asc' ? 'desc' : 'asc';
-                        $url = $this->Url->build(['action' => 'index', '?' => ['sort' => $column, 'direction' => $next] + $filters]);
+                        $url = $this->Url->build(['action' => 'index', '?' => ['sort' => $column, 'direction' => $next, 'per_page' => $this->getRequest()->getQuery('per_page', '10')] + $filters]);
                         ?>
                         <th class="<?= $column === 'total' ? 'text-end' : '' ?>"><a href="<?= $url ?>" class="<?= $isSorted ? h($filters['direction']) : '' ?>"><?= h($label) ?></a></th>
                     <?php endforeach; ?>
@@ -91,4 +96,5 @@ $this->assign('page_title', 'Reports');
             </tbody>
         </table>
     </div>
+    <?= $this->element('pagination', compact('page', 'pages', 'size') + ['count' => $summary['count']]) ?>
 </div>

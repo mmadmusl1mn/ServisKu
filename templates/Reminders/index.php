@@ -19,6 +19,11 @@ $this->assign('page_title', 'Reminders');
 
 <div class="card mb-4">
     <form method="get" action="<?= $this->Url->build(['action' => 'index']) ?>" class="card-body row g-3 align-items-end">
+        <?php foreach (['per_page', 'sort', 'direction'] as $key): ?>
+            <?php if (is_string($this->getRequest()->getQuery($key))): ?>
+                <input type="hidden" name="<?= $key ?>" value="<?= h($this->getRequest()->getQuery($key)) ?>">
+            <?php endif; ?>
+        <?php endforeach; ?>
         <div class="col-md-5">
             <label for="q" class="form-label">Search</label>
             <input id="q" type="search" name="q" class="form-control" value="<?= h($search) ?>" placeholder="Title or plate number">
