@@ -148,7 +148,9 @@ class PartsController extends AppController
         $this->request->allowMethod(['post', 'delete']);
         $part = $this->Parts->get($id);
 
-        if ($this->Parts->ServiceRecordParts->exists(['part_id' => $id])) {
+        if ($this->fetchTable('ServiceTypeParts')->exists(['part_id' => $id])) {
+            $this->Flash->error('Remove this part from its service packages before deleting it.');
+        } elseif ($this->Parts->ServiceRecordParts->exists(['part_id' => $id])) {
             $this->Flash->error('Cannot delete this part because it is used in existing service record invoices.');
         } else {
             $this->Parts->deleteOrFail($part);

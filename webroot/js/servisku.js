@@ -154,7 +154,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
     labourInput?.addEventListener('input', recalcTotals);
 
-    let partIdx = partsBody ? partsBody.querySelectorAll('tr.part-row').length + 100 : 100;
+    const packageRows = document.getElementById('package-rows');
+    if (packageRows) {
+        let next = packageRows.querySelectorAll('[data-package-row]').length;
+        document.getElementById('add-default').addEventListener('click', () => {
+            const row = document.getElementById('package-template').content.cloneNode(true);
+            row.querySelectorAll('[name]').forEach(field => {
+                field.name = field.name.replace(/\[\d+\]/, '[' + next + ']');
+            });
+            next++;
+            const select = row.querySelector('select');
+            packageRows.append(row);
+            select.focus();
+        });
+        packageRows.addEventListener('click', event => {
+            event.target.closest('[data-remove-default]')?.closest('[data-package-row]').remove();
+        });
+    }
+
+    const choice = document.getElementById('package-choice');
+    if (choice && partsBody && partTemplate && addPartBtn) {
+        choice.addEventListener('change', () => {
+            const defaults = JSON.parse(choice.selectedOptions[0]?.dataset.defaults || '[]');
+            if (partsBody.querySelector('.part-row') &&
+                !window.confirm('Replace the current parts with this package selection (' + defaults.length + ' parts)? Cancel keeps your current parts.')) return;
+            partsBody.replaceChildren();
+            for (const [partId, quantity] of defaults) {
+                addPartBtn.click();
+                const row = partsBody.lastElementChild;
+                const select = row.querySelector('.part-select');
+                select.value = String(partId);
+                row.querySelector('.part-qty').value = quantity;
+                select.dispatchEvent(new Event('change'));
+            }
+            recalcTotals();
+        });
+    }
+
+    let partIdx = 0;
+    partsBody?.querySelectorAll('.part-select').forEach(field => {
+        const index = field.name.match(/^parts\[(\d+)\]/);
+        if (index) partIdx = Math.max(partIdx, Number(index[1]) + 1);
+    });
     addPartBtn?.addEventListener('click', () => {
         if (!partTemplate || !partsBody) return;
         const html = partTemplate.innerHTML.replaceAll('__INDEX__', String(partIdx++));

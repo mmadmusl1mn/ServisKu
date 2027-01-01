@@ -59,10 +59,10 @@ $oldParts = $this->request->getData('parts') ?? [];
 
                         <div class="col-md-6">
                             <label class="form-label">Service Type / Package</label>
-                            <select name="service_type_id" class="form-select">
+                            <select id="package-choice" name="service_type_id" class="form-select">
                                 <option value="">-- Select Package --</option>
                                 <?php foreach ($serviceTypes as $st): ?>
-                                    <option value="<?= (int) $st->id ?>" <?= (string) $this->request->getData('service_type_id') === (string) $st->id ? 'selected' : '' ?>>
+                                    <option data-defaults="<?= h(json_encode($packageParts[$st->id] ?? [])) ?>" value="<?= (int) $st->id ?>" <?= (string) $this->request->getData('service_type_id') === (string) $st->id ? 'selected' : '' ?>>
                                         <?= h($st->name) ?> (<?= h(ucfirst($st->category)) ?>)
                                     </option>
                                 <?php endforeach; ?>

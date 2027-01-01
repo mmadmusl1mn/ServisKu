@@ -86,11 +86,14 @@ class ServiceTypesController extends AppController
     public function add(): ?Response
     {
         $serviceType = $this->ServiceTypes->newEmptyEntity();
+        $defaults = $this->fetchTable('ServiceTypeParts');
+        $lines = [];
 
         if ($this->request->is('post')) {
             $serviceType = $this->ServiceTypes->patchEntity($serviceType, $this->request->getData());
 
-            if ($this->ServiceTypes->save($serviceType)) {
+            $lines = (array)$this->request->getData('package_parts', []);
+            if ($this->request->getData('package_complete') === '1' && $defaults->savePackage($serviceType, $lines)) {
                 $this->Flash->success('Service type created.');
 
                 return $this->redirect(['action' => 'index']);
@@ -98,7 +101,8 @@ class ServiceTypesController extends AppController
             $this->Flash->error('Could not save service type.');
         }
 
-        $this->set(compact('serviceType'));
+        $catalogue = $this->fetchTable('Parts')->find()->orderBy(['name' => 'ASC'])->all();
+        $this->set(compact('serviceType', 'catalogue', 'lines'));
 
         return null;
     }
@@ -112,11 +116,14 @@ class ServiceTypesController extends AppController
     public function edit(int $id): ?Response
     {
         $serviceType = $this->ServiceTypes->get($id);
+        $defaults = $this->fetchTable('ServiceTypeParts');
+        $lines = $defaults->find()->where(['service_type_id' => $id])->disableHydration()->toArray();
 
         if ($this->request->is(['patch', 'post', 'put'])) {
             $serviceType = $this->ServiceTypes->patchEntity($serviceType, $this->request->getData());
 
-            if ($this->ServiceTypes->save($serviceType)) {
+            $lines = (array)$this->request->getData('package_parts', []);
+            if ($this->request->getData('package_complete') === '1' && $defaults->savePackage($serviceType, $lines)) {
                 $this->Flash->success('Service type updated.');
 
                 return $this->redirect(['action' => 'index']);
@@ -124,7 +131,8 @@ class ServiceTypesController extends AppController
             $this->Flash->error('Could not update service type.');
         }
 
-        $this->set(compact('serviceType'));
+        $catalogue = $this->fetchTable('Parts')->find()->orderBy(['name' => 'ASC'])->all();
+        $this->set(compact('serviceType', 'catalogue', 'lines'));
 
         return null;
     }

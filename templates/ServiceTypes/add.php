@@ -33,6 +33,7 @@ $errors = $serviceType->getErrors();
                 <div class="col-md-6"><label class="form-label">Interval (months)</label><input type="number" name="interval_months" class="form-control" min="0" max="255" value="<?= h((string) $this->request->getData('interval_months')) ?>" placeholder="6"></div>
                 <div class="col-12"><label class="form-label">Description</label><textarea name="description" rows="3" class="form-control" placeholder="Oil, filter, 30-point check"><?= h((string) $this->request->getData('description')) ?></textarea></div>
             </div>
+            <?= $this->element('package_parts', compact('catalogue', 'lines')) ?>
             <div class="mt-4 pt-3 border-top d-flex gap-2">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Service Type</button>
                 <a href="<?= $this->Url->build(['action' => 'index']) ?>" class="btn sk-btn-tonal">Cancel</a>
