@@ -1,6 +1,6 @@
 -- ============================================================================
 -- ServisKu — Full MySQL Database Script (phpMyAdmin Ready)
--- Schema: 3NF (9 Tables + All Foreign Keys / ERD Relationships + Seed Data)
+-- Schema: 3NF (10 Tables + All Foreign Keys / ERD Relationships + Seed Data)
 -- Compatible with MySQL 8.x & MariaDB (Laragon / XAMPP / WAMP)
 -- Default password for all seeded user accounts: password123
 -- ============================================================================
@@ -18,6 +18,7 @@ USE `servisku_db`;
 -- Drop tables in child-to-parent order (safe for re-runs)
 DROP TABLE IF EXISTS `reminders`;
 DROP TABLE IF EXISTS `service_record_parts`;
+DROP TABLE IF EXISTS `service_type_parts`;
 DROP TABLE IF EXISTS `service_records`;
 DROP TABLE IF EXISTS `parts`;
 DROP TABLE IF EXISTS `service_types`;
@@ -224,6 +225,22 @@ CREATE TABLE `reminders` (
   CONSTRAINT `fk_reminders_service_record_id`
     FOREIGN KEY (`service_record_id`) REFERENCES `service_records` (`id`)
     ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- 10. SERVICE TYPE PARTS (default parts of each service package)
+-- ============================================================================
+CREATE TABLE `service_type_parts` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `service_type_id` BIGINT UNSIGNED NOT NULL,
+  `part_id` BIGINT UNSIGNED NOT NULL,
+  `quantity` SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_service_type_parts` (`service_type_id`, `part_id`),
+  CONSTRAINT `fk_service_type_parts_type` FOREIGN KEY (`service_type_id`)
+    REFERENCES `service_types` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_service_type_parts_part` FOREIGN KEY (`part_id`)
+    REFERENCES `parts` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================
